@@ -1,0 +1,479 @@
+//@version=6
+// ═════════════════════════════════════════════════════════════════════════════
+//  ULF Wolf · Pythagorean comma band
+//  v0.1.0
+//  Exploratory · Grade C · observer-only
+//
+//  Maps the live price leg (origin to running extreme) to one octave and draws the one place where the
+//  cycle of fifths fails to close: the comma band around the tritone.
+//  Authority: wolf/PLAN.md (decisions J-W1 … J-W16, fix brief P1-F1), wolf/LEDGER.md (status).
+//
+//  J-W1   Price is pitch, frame is octave, log rule: u = ln(p/L) / ln(H/L).
+//  J-W2   Frames come from a quantum-leg FSM on strict pivots (specified in PLAN P1.4).
+//  J-W3   Tiers: Tone · macro, Limma · structural, Comma · local; one at a time.
+//  J-W4′  The frame is the live leg: origin to running extreme. A new version is made when a leg is born and each time the extreme moves; within a version L and H never change.
+//  J-W5   Level set: d5, A4, TT, P4, P5 and the rails L, H. Nothing else.
+//  J-W6′  Registered decoy: two comma-wide bands at 1/2 ± (κ/4 + f/2 − 1/4), midway between the band edge and P5 and its mirror; label DCY; always tallied, hidden by default.
+//  J-W7   Withdrawn. The band is not repeated in neighbouring octaves.
+//  J-W8   Resolution guard: band under sixteen ticks wide → rails only, no tally.
+//  J-W9   Readout: χ = (u − 1/2) / κ on the live close; In / Above / Below band.
+//  J-W10  Tally: strict pivots by zone, observed against uniform-expected. Counts only.
+//  J-W11  No free numeric knobs; every constant is computed at runtime from math.log.
+//  J-W12  Engine / display split: display reads engine outputs and never feeds back.
+//  J-W13  Time is out of scope (the Time Circle carries the noon comma envelope).
+//  J-W14  Drawings, not plots; past versions keep one band box until the object cap evicts it.
+//  J-W15  Quieter harmonics: P4 / P5 lines at transparency 60.
+//  J-W16  Labels use label styles for their offset (no blank-line padding), bodies fully transparent.
+//
+//  Pre-registration note: the decoy was moved to its J-W6′ place after a noise-only
+//  calibration on seeded synthetic tapes, before any market data was looked at.
+//
+//  Non-repainting: every engine state change happens on a confirmed bar; a pivot
+//  on bar i−1 is known on bar i; a frame version never changes after its knowledge
+//  bar; no higher-timeframe data, no forward shifts.
+// ═════════════════════════════════════════════════════════════════════════════
+indicator("ULF Wolf · Pythagorean comma band [v0.1.0]", shorttitle = "ULF Wolf", overlay = true, max_boxes_count = 500, max_lines_count = 500, max_labels_count = 500)
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  ENGINE — constants, pivots, FSM, frames, coordinates, tally. No drawing here.
+// ═════════════════════════════════════════════════════════════════════════════
+
+// E0 · tier (the only input the engine reads)
+const string G_FRAME    = "01 Frame"
+const string TIER_TONE  = "Tone · macro"
+const string TIER_LIMMA = "Limma · structural"
+const string TIER_COMMA = "Comma · local"
+string tierIn = input.string(TIER_LIMMA, "Tier", options = [TIER_TONE, TIER_LIMMA, TIER_COMMA], group = G_FRAME)
+
+// E1 · constants, all from math.log (J-W11)
+float LN2       = math.log(2.0)
+float LN3       = math.log(3.0)
+float LOG2_3    = LN3 / LN2
+float HALF      = 1.0 / 2.0
+float F_FIFTH   = LOG2_3 - 1.0                  // f : the fifth, in octaves
+float KAPPA     = 12.0 * LOG2_3 - 19.0          // κ : the Pythagorean comma, in octaves
+float Q_COMMA   = 12.0 * LN3 - 19.0 * LN2       // tier quanta, natural-log price
+float Q_LIMMA   = 8.0 * LN2 - 5.0 * LN3
+float Q_TONE    = 2.0 * LN3 - 3.0 * LN2
+float D_DECOY   = KAPPA / 4.0 + F_FIFTH / 2.0 - HALF / 2.0   // decoy offset from 1/2 (J-W6′): midway band edge ↔ P5
+float TAU       = KAPPA / 8.0                   // tally zone half-width (PLAN §2)
+int   RES_TICKS = 16                            // resolution guard, in ticks (J-W8)
+
+// level coordinates u, in octaves above L (J-W5, J-W6′)
+float U_D5      = HALF - KAPPA / 2.0            // six fifths down, reduced to one octave
+float U_A4      = HALF + KAPPA / 2.0            // six fifths up, reduced to one octave
+float U_TT      = HALF
+float U_P4      = 1.0 - F_FIFTH
+float U_P5      = F_FIFTH
+float U_DCY_LO  = HALF - D_DECOY                // decoy band centres
+float U_DCY_HI  = HALF + D_DECOY
+
+float  quantum   = tierIn == TIER_TONE ? Q_TONE : tierIn == TIER_COMMA ? Q_COMMA : Q_LIMMA
+string tierShort = tierIn == TIER_TONE ? "Tone" : tierIn == TIER_COMMA ? "Comma" : "Limma"
+
+// E2 · records
+type Pivot
+    float p                                     // pivot price
+    int   idx                                   // pivot bar index
+    int   t                                     // pivot bar time
+
+type Frame
+    int   id                                    // serial number of the frame version
+    int   tA                                    // anchor pivot (leg origin): time, price, bar
+    float pA
+    int   barA
+    int   tS                                    // extreme pivot of this version: time, price, bar
+    float pS
+    int   barS
+    int   kBar                                  // knowledge bar index
+    int   kTime                                 // close time of the knowledge bar
+    float L
+    float H
+    int   dir                                   // sign(pS − pA)
+    float legQ                                  // ln(H/L) / q
+    bool  resolved                              // band at least RES_TICKS wide
+
+type Fsm
+    int   dir = 0                               // 0 init, +1 up leg, −1 down leg
+    Pivot ext                                   // running extreme
+    Pivot anc                                   // leg origin
+    Pivot hi                                    // init: highest pivot high so far
+    Pivot lo                                    // init: lowest pivot low so far
+    Frame cur                                   // active frame version
+    int   count = 0                             // versions made so far
+
+type Tally
+    int n = 0                                   // population N (PLAN §2)
+    int wolfEdges = 0
+    int wolfMid = 0
+    int decoyEdges = 0
+    int decoyMid = 0
+
+// E3 · coordinate map (J-W1)
+f_price(float lo, float hi, float u) => lo * math.exp(u * math.log(hi / lo))
+f_u(float lo, float hi, float p) => math.log(p / lo) / math.log(hi / lo)
+f_level(Frame f, float u) => f_price(f.L, f.H, u)
+
+// E4 · FSM
+// Make a new frame version (anc → ext) on the current bar: when a leg is born and
+// every time its running extreme moves (J-W4′). Called on confirmed bars only.
+f_emit(Fsm s, float qv) =>
+    float lo = math.min(s.anc.p, s.ext.p)
+    float hi = math.max(s.anc.p, s.ext.p)
+    float bandW = f_price(lo, hi, U_A4) - f_price(lo, hi, U_D5)
+    s.count := s.count + 1
+    s.cur := Frame.new(s.count, s.anc.t, s.anc.p, s.anc.idx, s.ext.t, s.ext.p, s.ext.idx, bar_index, time_close, lo, hi, s.ext.p > s.anc.p ? 1 : -1, math.log(hi / lo) / qv, bandW >= RES_TICKS * syminfo.mintick)
+    s.count
+
+// Feed one strict pivot to the FSM.
+f_onPivot(Fsm s, bool isHigh, float p, int idx, int t, float qv, bool upBar) =>
+    Pivot pv = Pivot.new(p, idx, t)
+    if s.dir == 0
+        // init: track the highest pivot high and the lowest pivot low
+        if isHigh
+            bool take = na(s.hi)
+            if not take
+                take := p > s.hi.p
+            if take
+                s.hi := pv
+        else
+            bool take = na(s.lo)
+            if not take
+                take := p < s.lo.p
+            if take
+                s.lo := pv
+        if not na(s.hi)
+            if not na(s.lo)
+                if math.log(s.hi.p / s.lo.p) >= qv
+                    // earlier pivot is the anchor; same bar: the bar's own direction decides
+                    bool up = s.hi.idx > s.lo.idx or (s.hi.idx == s.lo.idx and upBar)
+                    if up
+                        s.anc := s.lo
+                        s.ext := s.hi
+                        s.dir := 1
+                    else
+                        s.anc := s.hi
+                        s.ext := s.lo
+                        s.dir := -1
+                    f_emit(s, qv)
+    else if s.dir == 1
+        if isHigh
+            if p > s.ext.p
+                s.ext := pv                     // leg extension: same leg, new version
+                f_emit(s, qv)
+        else if math.log(s.ext.p / p) >= qv
+            s.anc := s.ext
+            s.ext := pv
+            s.dir := -1
+            f_emit(s, qv)
+    else
+        if not isHigh
+            if p < s.ext.p
+                s.ext := pv
+                f_emit(s, qv)
+        else if math.log(p / s.ext.p) >= qv
+            s.anc := s.ext
+            s.ext := pv
+            s.dir := 1
+            f_emit(s, qv)
+    s.dir
+
+// E5 · tally (J-W10, PLAN §2): zones are centre ± TAU, pairwise disjoint
+f_inZone(float u, float c) => math.abs(u - c) <= TAU
+
+f_tally(Tally tl, Frame f, float p) =>
+    float u = f_u(f.L, f.H, p)
+    if u >= 0.0 and u < 1.0
+        tl.n := tl.n + 1
+        if f_inZone(u, U_D5) or f_inZone(u, U_A4)
+            tl.wolfEdges := tl.wolfEdges + 1
+        else if f_inZone(u, U_TT)
+            tl.wolfMid := tl.wolfMid + 1
+        else if f_inZone(u, U_DCY_LO - KAPPA / 2.0) or f_inZone(u, U_DCY_LO + KAPPA / 2.0) or f_inZone(u, U_DCY_HI - KAPPA / 2.0) or f_inZone(u, U_DCY_HI + KAPPA / 2.0)
+            tl.decoyEdges := tl.decoyEdges + 1
+        else if f_inZone(u, U_DCY_LO) or f_inZone(u, U_DCY_HI)
+            tl.decoyMid := tl.decoyMid + 1
+    tl.n
+
+// E6 · per-bar run. Everything that changes state sits under barstate.isconfirmed.
+float h1 = high[1]
+float h2 = high[2]
+float l1 = low[1]
+float l2 = low[2]
+float o1 = open[1]
+float c1 = close[1]
+int   t1 = time[1]
+
+var Fsm   fsm   = Fsm.new()
+var Tally tally = Tally.new()
+
+// strict pivots on bar i−1, known on confirmed bar i
+bool hasPH = barstate.isconfirmed and bar_index >= 2 and h1 > h2 and h1 > high
+bool hasPL = barstate.isconfirmed and bar_index >= 2 and l1 < l2 and l1 < low
+
+if barstate.isconfirmed
+    // both on one bar: the pivot that would extend the current leg goes first
+    bool phFirst = fsm.dir >= 0
+    bool upBar   = c1 >= o1
+    if hasPH and phFirst
+        f_onPivot(fsm, true, h1, bar_index - 1, t1, quantum, upBar)
+    if hasPL
+        f_onPivot(fsm, false, l1, bar_index - 1, t1, quantum, upBar)
+    if hasPH and not phFirst
+        f_onPivot(fsm, true, h1, bar_index - 1, t1, quantum, upBar)
+    // tally: only in a resolved version that was already active on the previous bar,
+    // never on a bar where a new version was made, so no version counts its own extreme
+    if not na(fsm.cur)
+        if fsm.cur.kBar < bar_index and fsm.cur.resolved
+            if hasPH
+                f_tally(tally, fsm.cur, h1)
+            if hasPL
+                f_tally(tally, fsm.cur, l1)
+
+// E7 · engine outputs (the only things DISPLAY reads)
+Frame wolfFrame     = fsm.cur
+int   frameCount    = fsm.count
+bool  hasFrame      = not na(wolfFrame)
+bool  frameResolved = false
+float uNow          = na                        // pitch of the live close, octaves above L
+float chiNow        = na                        // χ : commas from the band centre (J-W9)
+int   bandState     = na                        // 0 in band, +1 above, −1 below
+if hasFrame
+    frameResolved := wolfFrame.resolved
+    uNow := f_u(wolfFrame.L, wolfFrame.H, close)
+    chiNow := (uNow - HALF) / KAPPA
+    bandState := math.abs(chiNow) <= HALF ? 0 : chiNow > 0.0 ? 1 : -1
+
+int   tallyN        = tally.n
+int   obsWolfEdges  = tally.wolfEdges
+int   obsWolfMid    = tally.wolfMid
+int   obsDecoyEdges = tally.decoyEdges
+int   obsDecoyMid   = tally.decoyMid
+float expWolfEdges  = tallyN * KAPPA / 2.0      // expected = N × zone width (PLAN §2)
+float expWolfMid    = tallyN * KAPPA / 4.0
+float expDecoyEdges = tallyN * KAPPA
+float expDecoyMid   = tallyN * KAPPA / 2.0
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  DISPLAY — reads engine outputs and draws. Nothing below feeds the engine.
+// ═════════════════════════════════════════════════════════════════════════════
+
+// D0 · inputs
+bool showPast    = input.bool(true, "Show past frames",   group = G_FRAME)
+bool showAnchors = input.bool(true, "Show anchor labels", group = G_FRAME)
+
+const string G_LEVELS = "02 Levels"
+bool showHarm    = input.bool(true, "Show P4 / P5",       group = G_LEVELS)
+bool showMid     = input.bool(true, "Show TT midline",    group = G_LEVELS)
+bool showRails   = input.bool(true, "Show rails",         group = G_LEVELS)
+bool showLabels  = input.bool(true, "Show labels",        group = G_LEVELS)
+
+const string G_DECOY = "03 Decoy"
+bool showDecoy   = input.bool(false, "Show decoy",        group = G_DECOY)
+
+const string G_TABLE = "04 Table"
+bool showTable   = input.bool(true, "Show table",         group = G_TABLE)
+
+const string G_COLOURS = "05 Colours"
+color colBand    = input.color(#E0A84B, "Band",               group = G_COLOURS)
+color colHarm    = input.color(#6FA8DC, "Harmonic (P4 / P5)", group = G_COLOURS)
+color colDecoy   = input.color(#787B86, "Decoy",              group = G_COLOURS)
+color colRail    = input.color(#787B86, "Rail",               group = G_COLOURS)
+
+// D1 · display constants (PLAN P1.4 table as amended by P1-F1)
+int    LABEL_PAD  = 12                          // levels run to the current bar + 12
+int    MAX_BACK   = 9000                        // never anchor a drawing further back than this
+color  NO_COL     = color.new(#000000, 100)     // label bodies are fully transparent (J-W16)
+string LBL_ON     = label.style_label_left         // text on its level, right of the anchor
+string LBL_ABOVE  = label.style_label_lower_left   // text above its level, right of the anchor
+string LBL_BELOW  = label.style_label_upper_left   // text below its level, right of the anchor
+string LBL_HIGH   = label.style_label_lower_right  // endpoint label: text above-left of the pivot
+string LBL_LOW    = label.style_label_upper_right  // endpoint label: text below-left of the pivot
+
+color cBandFill   = color.new(colBand, 86)
+color cBandEdge   = color.new(colBand, 35)
+color cBandMid    = color.new(colBand, 60)
+color cHarm       = color.new(colHarm, 60)
+color cRail       = color.new(colRail, 55)
+color cDecoyFill  = color.new(colDecoy, 92)
+color cDecoyEdge  = color.new(colDecoy, 70)
+color cPastFill   = color.new(colBand, 92)
+color cPastEdge   = color.new(colBand, 75)
+color cTxtBand    = color.new(colBand, 20)
+color cTxtHarm    = color.new(colHarm, 20)
+color cTxtDecoy   = color.new(colDecoy, 20)
+color cTxtRail    = color.new(colRail, 20)
+
+color TBL_BG      = color.new(#1E222D, 12)
+color TBL_HEAD    = color.new(#2A2E39, 35)
+color TBL_FRAME   = #2A2E39
+color TBL_KEY     = #9598A1
+color TBL_VAL     = #FFFFFF
+
+// D2 · handles of the active frame's objects
+var int             dShownId   = 0              // frame version the display currently stands for
+var int             dBuiltId   = 0              // frame version whose objects exist
+var Frame           dFrame     = na
+var array<line>     actLines   = array.new<line>()
+var array<linefill> actFills   = array.new<linefill>()
+var array<label>    actLabels  = array.new<label>()     // level labels, ride at the right end
+var array<label>    actFixed   = array.new<label>()     // endpoint and DCY labels, fixed in place
+var table           tbl        = na
+
+// D3 · builders
+f_hline(float y, int x1, int x2, color c, string sty) =>
+    line ln = line.new(x1, y, x2, y, xloc = xloc.bar_index, extend = extend.none, color = c, style = sty, width = 1)
+    array.push(actLines, ln)
+    ln
+
+// a comma-wide band centred on uc: two edges and the fill between them
+f_band(Frame f, float uc, int x1, int x2, color cEdge, string sty, color cFill) =>
+    line a = f_hline(f_level(f, uc - KAPPA / 2.0), x1, x2, cEdge, sty)
+    line b = f_hline(f_level(f, uc + KAPPA / 2.0), x1, x2, cEdge, sty)
+    array.push(actFills, linefill.new(a, b, cFill))
+    0
+
+// level label in the right-hand column; moves with the current bar
+f_tag(float y, int x, string txt, color c, string sty) =>
+    array.push(actLabels, label.new(x, y, txt, xloc = xloc.bar_index, yloc = yloc.price, color = NO_COL, style = sty, textcolor = c, size = size.tiny, textalign = text.align_left, tooltip = str.tostring(y, format.mintick)))
+    0
+
+// label that stays where it is put (leg endpoints, DCY at the left end of its band)
+f_pin(int x, float y, string txt, color c, string sty) =>
+    if bar_index - x <= MAX_BACK
+        array.push(actFixed, label.new(x, y, txt, xloc = xloc.bar_index, yloc = yloc.price, color = NO_COL, style = sty, textcolor = c, size = size.tiny, textalign = text.align_left, tooltip = str.tostring(y, format.mintick)))
+    0
+
+f_pct(float u) => str.tostring(u * 100.0, "0.00")
+
+f_clearActive() =>
+    for lf in actFills
+        linefill.delete(lf)
+    for ln in actLines
+        line.delete(ln)
+    for lb in actLabels
+        label.delete(lb)
+    for lb in actFixed
+        label.delete(lb)
+    array.clear(actFills)
+    array.clear(actLines)
+    array.clear(actLabels)
+    array.clear(actFixed)
+    0
+
+f_buildActive(Frame f, int x1, int x2) =>
+    if f.resolved
+        if showDecoy
+            f_band(f, U_DCY_LO, x1, x2, cDecoyEdge, line.style_dashed, cDecoyFill)
+            f_band(f, U_DCY_HI, x1, x2, cDecoyEdge, line.style_dashed, cDecoyFill)
+    if showRails
+        f_hline(f.L, x1, x2, cRail, line.style_dotted)
+        f_hline(f.H, x1, x2, cRail, line.style_dotted)
+    if f.resolved
+        if showHarm
+            f_hline(f_level(f, U_P4), x1, x2, cHarm, line.style_solid)
+            f_hline(f_level(f, U_P5), x1, x2, cHarm, line.style_solid)
+        f_band(f, U_TT, x1, x2, cBandEdge, line.style_solid, cBandFill)
+        if showMid
+            f_hline(f_level(f, U_TT), x1, x2, cBandMid, line.style_dotted)
+        if showLabels
+            f_tag(f_level(f, U_A4), x2, "A4 " + f_pct(U_A4), cTxtBand, LBL_ABOVE)
+            f_tag(f_level(f, U_D5), x2, "d5 " + f_pct(U_D5), cTxtBand, LBL_BELOW)
+            if showMid
+                f_tag(f_level(f, U_TT), x2, "TT", cTxtBand, LBL_ON)
+            if showHarm
+                f_tag(f_level(f, U_P5), x2, "P5 " + f_pct(U_P5), cTxtHarm, LBL_ABOVE)
+                f_tag(f_level(f, U_P4), x2, "P4 " + f_pct(U_P4), cTxtHarm, LBL_BELOW)
+            if showRails
+                f_tag(f.H, x2, "H", cTxtRail, LBL_ON)
+                f_tag(f.L, x2, "L", cTxtRail, LBL_ON)
+            if showDecoy
+                // the control is labelled at the left end of its band, outside the level column
+                f_pin(x1, f_level(f, U_DCY_HI), "DCY", cTxtDecoy, LBL_ON)
+                f_pin(x1, f_level(f, U_DCY_LO), "DCY", cTxtDecoy, LBL_ON)
+    if showAnchors
+        bool aIsLow = f.pA < f.pS
+        f_pin(f.barA, f.pA, tierShort + (aIsLow ? " low" : " high"), cTxtRail, aIsLow ? LBL_LOW : LBL_HIGH)
+        f_pin(f.barS, f.pS, tierShort + (aIsLow ? " high" : " low"), cTxtRail, aIsLow ? LBL_HIGH : LBL_LOW)
+    0
+
+// D4 · version change: the superseded version keeps one band box, everything else goes
+if frameCount != dShownId
+    if not na(dFrame)
+        if showPast and dFrame.resolved
+            int xl = math.max(dFrame.kBar, bar_index - MAX_BACK)
+            if wolfFrame.kBar > xl
+                box.new(xl, f_level(dFrame, U_A4), wolfFrame.kBar, f_level(dFrame, U_D5), border_color = cPastEdge, border_width = 1, border_style = line.style_solid, xloc = xloc.bar_index, bgcolor = cPastFill)
+    f_clearActive()
+    dFrame := wolfFrame
+    dShownId := frameCount
+
+// D5 · active version: built once, then moved in place on every update of the last bar
+if barstate.islast and not na(dFrame)
+    int xL = math.max(dFrame.kBar, bar_index - MAX_BACK)
+    int xR = bar_index + LABEL_PAD
+    if dBuiltId != dShownId
+        f_buildActive(dFrame, xL, xR)
+        dBuiltId := dShownId
+    else
+        for ln in actLines
+            line.set_x1(ln, xL)
+            line.set_x2(ln, xR)
+        for lb in actLabels
+            label.set_x(lb, xR)
+
+// D6 · table
+f_kv(table t, int r, string k, string v, color vc) =>
+    table.cell(t, 0, r, k, text_color = TBL_KEY, text_halign = text.align_left, text_size = size.small)
+    table.cell(t, 1, r, v, text_color = vc, text_halign = text.align_right, text_size = size.small)
+    0
+
+f_span(table t, int r, string s, color tc, color bg) =>
+    table.cell(t, 0, r, s, text_color = tc, text_halign = text.align_center, text_size = size.small, bgcolor = bg)
+    table.merge_cells(t, 0, r, 1, r)
+    0
+
+f_signed(float x, bool plus) => (x < 0.0 ? "−" : plus ? "+" : "") + str.tostring(math.abs(x), "0.00")
+
+f_obsExp(int obs, float expected) => str.tostring(obs) + " / " + str.tostring(expected, "0.0")
+
+// merged rows are laid out once; later updates only change their text
+if barstate.isfirst and showTable
+    tbl := table.new(position.top_right, 2, 14, bgcolor = TBL_BG, frame_color = TBL_FRAME, frame_width = 1, border_width = 0)
+    f_span(tbl, 0, "ULF Wolf · v0.1.0", TBL_VAL, TBL_HEAD)
+    f_span(tbl, 8, "Pivots · obs / exp (N = 0)", TBL_KEY, TBL_HEAD)
+    f_span(tbl, 13, "Exploratory · Grade C · level overlay, not a signal", TBL_KEY, NO_COL)
+
+if barstate.islast and showTable
+    string sFrame = "—"
+    string sLeg   = "—"
+    string sBand  = "—"
+    string sU     = "—"
+    string sChi   = "—"
+    string sState = "Awaiting first " + tierShort + " frame"
+    color  cState = TBL_VAL
+    if hasFrame
+        sFrame := str.tostring(wolfFrame.L, format.mintick) + " – " + str.tostring(wolfFrame.H, format.mintick) + (wolfFrame.dir > 0 ? " ▲" : " ▼")
+        sLeg := str.tostring(wolfFrame.legQ, "0.00") + " q"
+        if not frameResolved
+            sState := "Below resolution"
+        else
+            float pLo = f_level(wolfFrame, U_D5)
+            float pHi = f_level(wolfFrame, U_A4)
+            sBand := str.tostring(pLo, format.mintick) + " – " + str.tostring(pHi, format.mintick) + " · " + str.tostring(math.round((pHi - pLo) / syminfo.mintick)) + " t"
+            sU := f_signed(uNow * 100.0, false) + " %"
+            sChi := f_signed(chiNow, true) + " c"
+            sState := bandState == 0 ? "In band" : bandState > 0 ? "Above band" : "Below band"
+            cState := bandState == 0 ? colBand : TBL_VAL
+    f_kv(tbl, 1, "Tier", tierIn, TBL_VAL)
+    f_kv(tbl, 2, "Frame", sFrame, TBL_VAL)
+    f_kv(tbl, 3, "Leg", sLeg, TBL_VAL)
+    f_kv(tbl, 4, "Band", sBand, TBL_VAL)
+    f_kv(tbl, 5, "u", sU, TBL_VAL)
+    f_kv(tbl, 6, "χ", sChi, TBL_VAL)
+    f_kv(tbl, 7, "State", sState, cState)
+    table.cell_set_text(tbl, 0, 8, "Pivots · obs / exp (N = " + str.tostring(tallyN) + ")")
+    f_kv(tbl, 9, "Wolf edges", f_obsExp(obsWolfEdges, expWolfEdges), TBL_VAL)
+    f_kv(tbl, 10, "Wolf mid", f_obsExp(obsWolfMid, expWolfMid), TBL_VAL)
+    f_kv(tbl, 11, "Decoy edges", f_obsExp(obsDecoyEdges, expDecoyEdges), TBL_VAL)
+    f_kv(tbl, 12, "Decoy mid", f_obsExp(obsDecoyMid, expDecoyMid), TBL_VAL)

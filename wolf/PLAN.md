@@ -301,3 +301,76 @@ JUDGMENTS I MADE: numbered, each one sentence (things the brief did not decide)
 UNCONFIRMED PINE POINTS: numbered (things only a TradingView compile can settle)
 VERIFIED vs BELIEVED: two short lists
 ```
+
+---
+
+## P1-F1 · Fix brief (supersedes the listed parts of §1, §2 and P1)
+
+Raised by Claude's review of the first build, 2026-11-28. No market data had been
+looked at; the evidence is the twin on seeded noise. Version stays v0.1.0 (the first
+build never shipped). Edit the existing files in place.
+
+### Why
+
+1. **Frozen frames leave price behind.** On the twin, 10 of 25 Limma frames never had
+   a close within ±6κ of TT, and the last bar sat 0.84 octave below its frame. A band
+   that is usually nowhere near price is not a usable observer. Root cause: J-W4.
+2. **The decoy was not a neutral control.** Over 40 noise seeds the Limma tally gave
+   wolf edges 0.85 vs decoy edges 1.15 (obs/exp). Pivots pile up near the rails, and
+   the decoy sat near the rails. Root cause: J-W6 placement.
+3. **Eye pass.** P4/P5 read as loud as the band edges. The blank-line label padding is
+   a hack that TradingView may trim.
+
+### Amended decisions
+
+- **J-W4′ · The frame is the live leg.** A frame runs from the leg origin `anc` to the
+  leg's running extreme `ext`. A new frame *version* is created (a) when a leg is born
+  (the seal, as before) and (b) every time `ext` moves to a new confirmed extreme
+  pivot. Each version is its own frame record with its own `kBar`; within a version
+  `L`, `H` never change. The active frame is the latest version. Replaces J-W4.
+- **J-W6′ · Local decoy.** Two decoy bands of width `κ` centred at
+  `u = 1/2 ± (κ/4 + f/2 − 1/4)`, i.e. midway between the band edge and P5 (and its
+  mirror between the band and P4). Still off the 13-node chain. Replaces J-W6.
+  The decoy is always tallied. `Show decoy` now defaults to **false**. When shown, its
+  `DCY` label sits at the LEFT end of the band (the version's `kBar`), not in the
+  right-hand label column.
+- **J-W7 withdrawn · No octave folds.** With a live frame, price leaves the octave for
+  at most the bar or two before a new extreme confirms. Remove the fold bands, the
+  `8va` / `8vb` labels and the `Show octave folds` input.
+- **J-W15 · Quieter harmonics.** P4/P5 lines at transp 60 (was 40).
+- **J-W16 · Labels without padding tricks.** No blank-line padding. A4 and P5 use
+  `label.style_label_lower_left` (text sits above its line), d5 and P4 use
+  `label.style_label_upper_left` (text below its line), TT, H, L use
+  `label.style_label_left`. All with a fully transparent body.
+
+### Consequences to carry through (agent: apply all)
+
+- FSM: unchanged transitions. Emit a frame version on seal and on every `ext` move.
+- Tally: a pivot is counted in the version that was active on the previous bar, never
+  on a bar where any new version is created, and only if `0 ≤ u < 1` in that version.
+  Zones for the decoy use the new centres. Widths and τ are unchanged.
+- Display: past versions keep their band box from their `kBar` to the superseding
+  version's `kBar` (same style as before). The active version's lines start at its own
+  `kBar`. Anchor labels sit at the active version's two endpoints.
+- Table: unchanged rows. `Leg` shows the live version's `legQ`.
+- §2 pre-registration: H1 and H2 stand, with the J-W6′ decoy. Record in the Pine
+  header comment that the decoy was moved after a noise-only calibration, before any
+  market data.
+- Checks: replace `fsm_frames_alternate` with `fsm_legs_alternate` (consecutive legs
+  opposite; versions within a leg share `anc` and `dir`); `decoy_clear_of_chain` uses
+  the new centres and also requires the decoy zones disjoint from the wolf zones and
+  from P4/P5; keep every other check. Add:
+  - `no_fold_objects`: the .pine contains no `8va`, `8vb` or fold input.
+  - `null_bias_small`: over seeds 100…139 on the same tape generator, pooled obs/exp
+    for wolf edges and for decoy edges differ by ≤ 0.10, at Limma and at Comma.
+    **If this is false, report the numbers. Do not move, resize or tune anything to
+    make it pass.** Put the pooled ratios for all four classes and both tiers in
+    `detail`.
+  - Typed-constant scan: add the new decoy centres' leading digits.
+- Shots: regenerate all three. Same pass bar as P1.5, plus: in 01 the active frame must
+  visibly span the current leg; with `Show decoy` at its default (false) the level
+  stack reads cleanly. Render 02 with the decoy ON so the control can be seen once.
+  Iterate at least three times on 01 and 02; append to `wolf/scratch/iterations.md`.
+
+Hard rules and report format: P1.3 and P1.6, unchanged. The tree is dirty with your own
+first build; build on top of it.

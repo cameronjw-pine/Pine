@@ -1,0 +1,617 @@
+{
+  "kappa_exact": true,
+  "edges_are_six_fifths": true,
+  "level_set_flip_invariant": true,
+  "decoy_clear_of_chain": true,
+  "zones_disjoint": true,
+  "fsm_legs_meet_quantum": true,
+  "fsm_legs_alternate": true,
+  "fsm_causal": true,
+  "frames_frozen": true,
+  "tally_no_self_count": true,
+  "tally_expected_consistent": true,
+  "tiers_all_run": true,
+  "pine_version_6": true,
+  "pine_no_lookahead": true,
+  "pine_no_typed_constants": true,
+  "pine_plot_budget": true,
+  "pine_footer_exact": true,
+  "pine_engine_display_split": true,
+  "no_fold_objects": true,
+  "null_bias_small": true,
+  "detail": {
+    "kappa_exact": {
+      "kappa": 0.01955000865387646,
+      "log2(3^12/2^19)": 0.019550008653874178,
+      "abs_diff": 2.282896094385478e-15,
+      "qComma_minus_kappa_ln2": -1.2750217548429532e-15
+    },
+    "edges_are_six_fifths": {
+      "frac(6f)": 0.5097750043269378,
+      "1/2+k/2": 0.5097750043269382,
+      "diff_up": 4.440892098500626e-16,
+      "frac(-6f)": 0.4902249956730622,
+      "1/2-k/2": 0.49022499567306177,
+      "diff_dn": 4.440892098500626e-16
+    },
+    "level_set_flip_invariant": {
+      "jw5_levels": [
+        0.49022499567306177,
+        0.5097750043269382,
+        0.5,
+        0.4150374992788437,
+        0.5849625007211563,
+        0.0,
+        1.0
+      ],
+      "max_flip_error_jw5": 0.0,
+      "max_flip_error_with_decoys": 0.0
+    },
+    "decoy_clear_of_chain": {
+      "offset_from_half": 0.047368752524047264,
+      "midway_error": 0.0,
+      "chain_nodes": {
+        "-6": 0.4902249956730622,
+        "-5": 0.07518749639421873,
+        "-4": 0.6601499971153748,
+        "-3": 0.2451124978365311,
+        "-2": 0.8300749985576874,
+        "-1": 0.4150374992788437,
+        "0": 0.0,
+        "1": 0.5849625007211563,
+        "2": 0.1699250014423126,
+        "3": 0.7548875021634689,
+        "4": 0.3398500028846252,
+        "5": 0.9248125036057813,
+        "6": 0.5097750043269378
+      },
+      "nodes_inside": [],
+      "bands": {
+        "lower": {
+          "centre": 0.45263124747595274,
+          "band": [
+            0.4428562431490145,
+            0.46240625180289097
+          ],
+          "nearest_chain_node_gap_from_zones": 0.025374992788436246,
+          "gap_P4_P5_from_zones": 0.025374992788436246
+        },
+        "upper": {
+          "centre": 0.5473687525240473,
+          "band": [
+            0.537593748197109,
+            0.5571437568509855
+          ],
+          "nearest_chain_node_gap_from_zones": 0.025374992788436246,
+          "gap_P4_P5_from_zones": 0.025374992788436246
+        }
+      },
+      "min_gap_decoy_zones_to_wolf_zones": 0.02293124170670169,
+      "min_gap_in_kappa": 1.172953020772949
+    },
+    "zones_disjoint": {
+      "zones": [
+        [
+          0.44041249206727995,
+          0.44529999423074906,
+          "decoy_edges"
+        ],
+        [
+          0.4501874963942182,
+          0.4550749985576873,
+          "decoy_mid"
+        ],
+        [
+          0.4599625007211564,
+          0.4648500028846255,
+          "decoy_edges"
+        ],
+        [
+          0.4877812445913272,
+          0.4926687467547963,
+          "wolf_edges"
+        ],
+        [
+          0.49755624891826544,
+          0.5024437510817346,
+          "wolf_mid"
+        ],
+        [
+          0.5073312532452037,
+          0.5122187554086728,
+          "wolf_edges"
+        ],
+        [
+          0.5351499971153745,
+          0.5400374992788436,
+          "decoy_edges"
+        ],
+        [
+          0.5449250014423127,
+          0.5498125036057818,
+          "decoy_mid"
+        ],
+        [
+          0.5547000057692509,
+          0.55958750793272,
+          "decoy_edges"
+        ]
+      ],
+      "n_zones": 9,
+      "min_gap": 0.004887502163469115,
+      "min_gap_in_kappa": 0.25
+    },
+    "fsm_legs_meet_quantum": {
+      "Tone": {
+        "frames": 96,
+        "min_legQ": 1.0074007814743329,
+        "min_lnHL_minus_q": 0.0008716865082764452
+      },
+      "Limma": {
+        "frames": 248,
+        "min_legQ": 1.0019585360794154,
+        "min_lnHL_minus_q": 0.00010207106854560888
+      },
+      "Comma": {
+        "frames": 852,
+        "min_legQ": 1.0005709807787309,
+        "min_lnHL_minus_q": 7.737379590982627e-06
+      }
+    },
+    "fsm_legs_alternate": {
+      "Tone": {
+        "legs": 2,
+        "versions": 96,
+        "max_versions_in_a_leg": 68,
+        "consecutive_legs_not_opposite": 0,
+        "legs_not_starting_at_previous_extreme": 0,
+        "legs_with_mixed_anchor_or_dir": 0,
+        "versions_not_extending_their_leg": 0
+      },
+      "Limma": {
+        "legs": 25,
+        "versions": 248,
+        "max_versions_in_a_leg": 41,
+        "consecutive_legs_not_opposite": 0,
+        "legs_not_starting_at_previous_extreme": 0,
+        "legs_with_mixed_anchor_or_dir": 0,
+        "versions_not_extending_their_leg": 0
+      },
+      "Comma": {
+        "legs": 268,
+        "versions": 852,
+        "max_versions_in_a_leg": 15,
+        "consecutive_legs_not_opposite": 0,
+        "legs_not_starting_at_previous_extreme": 0,
+        "legs_with_mixed_anchor_or_dir": 0,
+        "versions_not_extending_their_leg": 0
+      }
+    },
+    "fsm_causal": {
+      "Tone": {
+        "frames_rerun": 96,
+        "mismatches": 0,
+        "kBar_not_after_barS": 0,
+        "min_kBar_minus_barS": 1
+      },
+      "Limma": {
+        "frames_rerun": 248,
+        "mismatches": 0,
+        "kBar_not_after_barS": 0,
+        "min_kBar_minus_barS": 1
+      },
+      "Comma": {
+        "frames_rerun": 852,
+        "mismatches": 0,
+        "kBar_not_after_barS": 0,
+        "min_kBar_minus_barS": 1
+      }
+    },
+    "frames_frozen": {
+      "Tone": {
+        "bars_with_active_frame": 5067,
+        "frames_seen_active": 96,
+        "max_distinct_LH_per_frame": 1,
+        "drift_bars": 0
+      },
+      "Limma": {
+        "bars_with_active_frame": 5834,
+        "frames_seen_active": 248,
+        "max_distinct_LH_per_frame": 1,
+        "drift_bars": 0
+      },
+      "Comma": {
+        "bars_with_active_frame": 5984,
+        "frames_seen_active": 852,
+        "max_distinct_LH_per_frame": 1,
+        "drift_bars": 0
+      }
+    },
+    "tally_no_self_count": {
+      "Tone": {
+        "pivots_counted": 2149,
+        "sealing_pivots_counted": 0,
+        "counted_outside_0_1": 0,
+        "counted_in_unresolved_frame": 0
+      },
+      "Limma": {
+        "pivots_counted": 2310,
+        "sealing_pivots_counted": 0,
+        "counted_outside_0_1": 0,
+        "counted_in_unresolved_frame": 0
+      },
+      "Comma": {
+        "pivots_counted": 1657,
+        "sealing_pivots_counted": 0,
+        "counted_outside_0_1": 0,
+        "counted_in_unresolved_frame": 0
+      }
+    },
+    "tally_expected_consistent": {
+      "Tone": {
+        "N": 2149,
+        "observed": {
+          "wolf_edges": 5,
+          "wolf_mid": 1,
+          "decoy_edges": 12,
+          "decoy_mid": 8
+        },
+        "expected": {
+          "wolf_edges": 21.00648429859026,
+          "wolf_mid": 10.50324214929513,
+          "decoy_edges": 42.01296859718052,
+          "decoy_mid": 21.00648429859026
+        },
+        "max_abs_err_expected": 0.0,
+        "max_abs_err_width": 0.0,
+        "observed_matches_log": true
+      },
+      "Limma": {
+        "N": 2310,
+        "observed": {
+          "wolf_edges": 6,
+          "wolf_mid": 0,
+          "decoy_edges": 13,
+          "decoy_mid": 7
+        },
+        "expected": {
+          "wolf_edges": 22.580259995227312,
+          "wolf_mid": 11.290129997613656,
+          "decoy_edges": 45.160519990454624,
+          "decoy_mid": 22.580259995227312
+        },
+        "max_abs_err_expected": 0.0,
+        "max_abs_err_width": 0.0,
+        "observed_matches_log": true
+      },
+      "Comma": {
+        "N": 1657,
+        "observed": {
+          "wolf_edges": 21,
+          "wolf_mid": 6,
+          "decoy_edges": 22,
+          "decoy_mid": 7
+        },
+        "expected": {
+          "wolf_edges": 16.19718216973665,
+          "wolf_mid": 8.098591084868325,
+          "decoy_edges": 32.3943643394733,
+          "decoy_mid": 16.19718216973665
+        },
+        "max_abs_err_expected": 0.0,
+        "max_abs_err_width": 0.0,
+        "observed_matches_log": true
+      }
+    },
+    "tiers_all_run": {
+      "Tone": {
+        "q": 0.11778303565638382,
+        "frames": 96,
+        "ran_clean": true,
+        "resolved_frames": 96
+      },
+      "Limma": {
+        "q": 0.05211600113901316,
+        "frames": 248,
+        "ran_clean": true,
+        "resolved_frames": 248
+      },
+      "Comma": {
+        "q": 0.013551033378355726,
+        "frames": 852,
+        "ran_clean": true,
+        "resolved_frames": 845
+      }
+    },
+    "pine_version_6": {
+      "first_line": "//@version=6",
+      "sha256": "7e5c8fac88c3",
+      "lines": 479
+    },
+    "pine_no_lookahead": {
+      "hits_in_code": {
+        "request.": 0,
+        "lookahead": 0,
+        "security(": 0,
+        "negative offset": 0,
+        "negative history index": 0,
+        "plot offset": 0
+      },
+      "hits_incl_comments_and_strings": 0
+    },
+    "pine_no_typed_constants": {
+      "forbidden_prefixes": [
+        "0.0195",
+        "0.4902",
+        "0.5097",
+        "0.4150",
+        "0.5849",
+        "1.0136",
+        "0.1534",
+        "0.8465",
+        "0.3465",
+        "0.4526",
+        "0.5473",
+        "0.0473"
+      ],
+      "matches": [],
+      "distinct_decimal_literals_in_code": [
+        "0.0",
+        "1.0",
+        "100.0",
+        "12.0",
+        "19.0",
+        "2.0",
+        "3.0",
+        "4.0",
+        "5.0",
+        "8.0"
+      ],
+      "math_log_calls": 9
+    },
+    "pine_plot_budget": {
+      "plot_fill_hline_calls": 0,
+      "worst_case_budget_used": 0,
+      "limit": 64
+    },
+    "pine_footer_exact": {
+      "footer": "Exploratory · Grade C · level overlay, not a signal",
+      "occurrences_as_string_literal": 1
+    },
+    "pine_engine_display_split": {
+      "engine_marker_lines": [
+        38
+      ],
+      "display_marker_lines": [
+        258
+      ],
+      "engine_code_lines": 220,
+      "display_code_lines": 222,
+      "drawing_calls_in_engine": [],
+      "engine_names_tracked": 53,
+      "display_writes_to_engine_names": [],
+      "drawing_refs_before_engine": 0,
+      "confirmed_guards_in_engine": 3,
+      "display_draw_calls": 18
+    },
+    "no_fold_objects": {
+      "8va_8vb_occurrences_anywhere": 0,
+      "fold_inputs": [],
+      "fold_identifiers_in_code": 0,
+      "fold_string_literals": []
+    },
+    "null_bias_small": {
+      "seeds": [
+        100,
+        139
+      ],
+      "tolerance": 0.1,
+      "tiers": {
+        "Limma": {
+          "pooled_N": 95253,
+          "observed": {
+            "wolf_edges": 501,
+            "wolf_mid": 268,
+            "decoy_edges": 1061,
+            "decoy_mid": 519
+          },
+          "expected": {
+            "wolf_edges": 931.0984871538473,
+            "wolf_mid": 465.54924357692363,
+            "decoy_edges": 1862.1969743076945,
+            "decoy_mid": 931.0984871538473
+          },
+          "obs_over_exp": {
+            "wolf_edges": 0.5380741209573233,
+            "wolf_mid": 0.5756641294074357,
+            "decoy_edges": 0.5697571280795609,
+            "decoy_mid": 0.5574061253030954
+          },
+          "abs_diff_wolf_edges_vs_decoy_edges": 0.031683007122237594,
+          "within_tolerance": true
+        },
+        "Comma": {
+          "pooled_N": 66847,
+          "observed": {
+            "wolf_edges": 529,
+            "wolf_mid": 270,
+            "decoy_edges": 1084,
+            "decoy_mid": 537
+          },
+          "expected": {
+            "wolf_edges": 653.4297142428399,
+            "wolf_mid": 326.7148571214199,
+            "decoy_edges": 1306.8594284856797,
+            "decoy_mid": 653.4297142428399
+          },
+          "obs_over_exp": {
+            "wolf_edges": 0.8095744476710514,
+            "wolf_mid": 0.8264086989458748,
+            "decoy_edges": 0.8294694719049336,
+            "decoy_mid": 0.8218175395072865
+          },
+          "abs_diff_wolf_edges_vs_decoy_edges": 0.01989502423388223,
+          "within_tolerance": true
+        }
+      }
+    },
+    "_tape": {
+      "seed": 7,
+      "bars": 6000,
+      "mintick": 0.25,
+      "first_close": 19984.25,
+      "last_close": 16035.0,
+      "min_low": 14074.0,
+      "max_high": 21627.0,
+      "sha256": "1942c1a6091b"
+    },
+    "_live_frame": {
+      "Tone": {
+        "versions": 96,
+        "legs": 2,
+        "versions_with_a_close_in_band_while_active": 2,
+        "legs_with_a_close_in_band_while_active": 2,
+        "bars_with_active_frame": 5067,
+        "bars_with_close_outside_octave": 159,
+        "longest_run_of_closes_outside_octave": 6,
+        "last_bar_u": 0.5693931738979449,
+        "last_bar_chi": 3.5495213903235423,
+        "last_bar_state": 1
+      },
+      "Limma": {
+        "versions": 248,
+        "legs": 25,
+        "versions_with_a_close_in_band_while_active": 14,
+        "legs_with_a_close_in_band_while_active": 13,
+        "bars_with_active_frame": 5834,
+        "bars_with_close_outside_octave": 380,
+        "longest_run_of_closes_outside_octave": 7,
+        "last_bar_u": 0.06619052262548124,
+        "last_bar_chi": -22.189733265846975,
+        "last_bar_state": -1
+      },
+      "Comma": {
+        "versions": 852,
+        "legs": 268,
+        "versions_with_a_close_in_band_while_active": 55,
+        "legs_with_a_close_in_band_while_active": 50,
+        "bars_with_active_frame": 5984,
+        "bars_with_close_outside_octave": 1127,
+        "longest_run_of_closes_outside_octave": 11,
+        "last_bar_u": 0.1046841596685004,
+        "last_bar_chi": -20.22075014545401,
+        "last_bar_state": -1
+      }
+    },
+    "_renders": {
+      "closeup": {
+        "frame_id": 232,
+        "frame": {
+          "id": 232,
+          "tA": 1772655300000,
+          "pA": 16745.75,
+          "barA": 5649,
+          "tS": 1772722800000,
+          "pS": 17686.0,
+          "barS": 5724,
+          "kBar": 5725,
+          "kTime": 1772724600000,
+          "L": 16745.75,
+          "H": 17686.0,
+          "dir": 1,
+          "legQ": 1.04821686674077,
+          "resolved": true
+        },
+        "asof_bar": 5774,
+        "closes_in_band_while_active": 5,
+        "closes_in_band_in_window": 5
+      },
+      "layout_audit": {
+        "01_overview.png": {
+          "asof_bar": 5999,
+          "frame_id": 248,
+          "show_decoy": false,
+          "px_per_bar": 1.6,
+          "labels_drawn": 9,
+          "label_overlaps": [],
+          "gap_last_candle_to_labels_px": 22.6,
+          "band_height_px": 9.1,
+          "frame_height_px": 464.5,
+          "active_lines_px": 30.3,
+          "past_boxes_in_view": 46
+        },
+        "02_band_closeup.png": {
+          "asof_bar": 5774,
+          "frame_id": 232,
+          "show_decoy": true,
+          "px_per_bar": 9.07,
+          "labels_drawn": 7,
+          "label_overlaps": [],
+          "gap_last_candle_to_labels_px": 109.6,
+          "band_height_px": 67.7,
+          "frame_height_px": 3461.6,
+          "active_lines_px": 553.1,
+          "past_boxes_in_view": 2
+        }
+      },
+      "table_rows": [
+        [
+          "ULF Wolf · v0.1.0",
+          ""
+        ],
+        [
+          "Tier",
+          "Limma · structural"
+        ],
+        [
+          "Frame",
+          "15924.00 – 17686.00 ▼"
+        ],
+        [
+          "Leg",
+          "2.01 q"
+        ],
+        [
+          "Band",
+          "16764.75 – 16799.00 · 138 t"
+        ],
+        [
+          "u",
+          "6.62 %"
+        ],
+        [
+          "χ",
+          "−22.19 c"
+        ],
+        [
+          "State",
+          "Below band"
+        ],
+        [
+          "Pivots · obs / exp (N = 2310)",
+          ""
+        ],
+        [
+          "Wolf edges",
+          "6 / 22.6"
+        ],
+        [
+          "Wolf mid",
+          "0 / 11.3"
+        ],
+        [
+          "Decoy edges",
+          "13 / 45.2"
+        ],
+        [
+          "Decoy mid",
+          "7 / 22.6"
+        ],
+        [
+          "Exploratory · Grade C · level overlay, not a signal",
+          ""
+        ]
+      ]
+    }
+  }
+}
