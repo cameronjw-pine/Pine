@@ -92,9 +92,9 @@ if regTimeout > 0 and regime != 0 and not na(regimeBar) and bar_index - regimeBa
   - `cRT` → `"Bearish accent (distribution)"`
   - `chBull` → `"Bull extension (A=ACC₁ · B=counter-swing · C=ACC₂)"`
   - `chBear` → `"Bear extension (A=DST₁ · B=counter-swing · C=DST₂)"`
-  - `chLblOff` → `"Label offset from last bar"`
+  - `chLblOff` → `"Right-edge offset (bars)"`
+  - `fillOn` → `"Spread fill (legacy)"`, with tooltip `"Legacy. The fill colour shows each line's relative position within its own normalisation window. It is not a verdict and not the raw SM − RT spread."`
 - Default changes: `glowOn` → `false`; `fillOn` → `false`; `chLblOff` → `3`; `lblStyleIn` options become `["Ranked", "Chip", "Minimal"]` with default `"Ranked"`.
-- `fillOn` title becomes `"Spread fill (legacy — colour here is relative position, not a verdict)"`.
 - New inputs (in this order):
   - `hudMode = input.string("Compact", "HUD detail", options = ["Compact", "Full"], group = G_UI)`
   - `chFocus = input.bool(true, "Ghost the frame opposing the regime", group = G_CH)`
@@ -126,11 +126,11 @@ if regTimeout > 0 and regime != 0 and not na(regimeBar) and bar_index - regimeBa
 | 1 | `"Equilibrium"` | Raw → `na`; Window % → `50.0`; Z-Score → `0.0` | `cHair` | 1 |
 | 2 | `"RT glow"` | `glowOn ? rtN : na` | `color.new(cFg, 90)` | 4 |
 | 3 | `"SM glow"` | `glowOn ? smN : na` | `color.new(smCol, 84)` | 5 |
-| 4 | `"Retail Line (prior close → open)"` | `rtN` | `cQuiet` | 1 |
-| 5 | `"Smart-Money Line (open → close)"` | `smN` | `smCol` | 2 |
-| 6 | `"Textbook Williams A/D"` | `showWad ? wadN : na` | `cWad` | 1 |
+| 4 | `"Textbook Williams A/D"` | `showWad ? wadN : na` | `cWad` | 1 |
+| 5 | `"Retail Line (prior close → open)"` | `rtN` | `cQuiet` | 1 |
+| 6 | `"Smart-Money Line (open → close)"` | `smN` | `smCol` | 2 |
 
-- `fill` between plots 5 and 4 stays, gated by `fillOn`, v1.7 colours.
+- `fill` between the SM and RT plots stays, gated by `fillOn`, v1.7 colours.
 - The regime `bgcolor(...)` call is removed. No `bgcolor` anywhere.
 - `editable = false` stays on Equilibrium and the two glow plots.
 
@@ -299,3 +299,53 @@ Write and run `B1-check.py` (Python, standard library; read both files, do not i
 Screenshots are impossible here. In their place write `B1-render-audit.md`: one table, one row per drawing call or styled plot in the final file — element, where (pane / chart), colour expression, transparency, width, style, the spec row it implements.
 
 Then send the fixed report.
+
+## B1 addendum (decided after the first build and the R1 audit; the tables above already reflect items 1–3)
+
+1. **Plot order.** The hero line is drawn last. Order is Equilibrium, RT glow, SM glow, Textbook Williams A/D, Retail Line, Smart-Money Line. Reword the ⑩ comment to match.
+2. **`fillOn`** title and tooltip as listed under Input compatibility.
+3. **`chLblOff`** title `"Right-edge offset (bars)"` (it also sets where non-extended level lines end).
+4. **B tooltip compares like with like.** The raw-interior-extreme line uses B's own geometry: wick only when `chWick and prov != 2`, body otherwise. When that geometry equals the existing fallback scan's geometry, reuse its result; when it differs (DST-qualified B with wicks on), run a separate body scan into its own variables. The line reads `"\nraw interior " + ("wick" | "body") + " extreme " + …` with the same `(= B)` / `(B is not the interior extreme)` suffix. Nothing here may feed `bV`, `bB` or `prov`.
+5. **Pin guard.** `FibExt` gains `int cBar` (C's bar index). The last-bar re-pin skips `line.set_x2` for a frame when `bar_index - cBar > 9000`; label `set_x` and frame focus are unaffected. Reason: setters may re-validate an `x1` more than 10,000 bars back.
+6. Accepted as is: the legacy fill draws above the lines when switched on; inline input rows are kept for compatibility.
+
+---
+
+# Brief R1 — independent audit of the B1 build
+
+## Decision
+
+Nothing can be compiled here, so the B1 build gets a second reader who has not seen it being made. You audit; you do not fix.
+
+## Files
+
+- Read-only: `indicators/XR-AD.pine` (the v1.8 build, uncommitted in the working tree), `/home/claude/scratch/xr-ad/XR-AD_v1.7_baseline.pine`, this file.
+- Do not read anything else in `/home/claude/scratch/xr-ad/` (the builder's own notes and checks). Your judgement must be independent.
+- Own: `/home/claude/scratch/xr-ad/review/R1-findings.md`, `R1-checks.json`, and any helper scripts in that folder.
+- You must not edit `indicators/XR-AD.pine` or anything in the repo.
+
+## What to audit, in this order
+
+1. **Will it compile and run (Pine v6).** Read the whole v1.8 file as the compiler would. Types and qualifiers, declaration versus reassignment, scoping of locals, functions defined before use, argument names of every built-in call (`label.new`, `line.new`, `table.new`, `table.cell`, `plot`, `fill`, `input.*`, setters), calls that are illegal in local scopes or loops, user-defined type construction and field access, array bounds, `na` handling, line-continuation indentation. Then runtime: index out of bounds, setters on deleted drawings, `na` coordinates, bar offsets ahead of the last bar, drawing-count budget (500 lines, 500 labels).
+2. **Engine freeze.** Diff v1.8 against the baseline yourself. For every change outside pure styling, decide whether it could alter which signals commit, their anchors, which frames build (A, B, C, leg, levels, provenance, caution), or the regime series. Look hardest at `f_buildExt`, `f_findQualB`, `f_frameCaution`, the two classifier sections and the regime block.
+3. **Brief conformance where it is easy to get wrong.** Right-edge pinning; frame focus (base transparencies stay aligned with the objects they describe, replaced frames are fully deleted, ghost rule is `regime != 0 and regime != frame dir`); the HUD in both modes; `lastSigCode`; the alert flags; the two tooltip formatters used on the right deltas; the B tooltip.
+
+Confirm Pine behaviour against the TradingView v6 reference or manual only for constructs you judge risky. Aim to finish in about fifteen minutes of work.
+
+## Output
+
+`R1-findings.md`: one numbered finding per issue — severity (`blocker` = will not compile or will throw at runtime; `major` = behaviour differs from the brief or the engine freeze; `minor` = everything else), line number, the code, why it is wrong, the smallest fix, and your confidence (`certain` / `likely` / `unsure`). Say explicitly if a category has no findings.
+
+`R1-checks.json`, exactly these keys:
+
+```json
+{
+  "blockers": 0,
+  "majors": 0,
+  "minors": 0,
+  "engine_freeze_holds": true,
+  "read_whole_file": true
+}
+```
+
+Then send the fixed report (use `render_audit: n/a`, `edit_plan: n/a`, and put the findings path under `checks_json` alongside the JSON path).
