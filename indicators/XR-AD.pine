@@ -1,0 +1,747 @@
+//@version=6
+// ═════════════════════════════════════════════════════════════════════════════
+//  ICT X-RAY ACCUMULATION ENGINE  —  Williams Open/Close Cumulative Divergence
+//  v1.7 · Pine v6 · Confirmed-bar signals · pivot-origin markers backplotted
+// ─────────────────────────────────────────────────────────────────────────────
+//  v1.7 CHANGELOG — SIGNAL-QUALIFIED B (anchor-role hierarchy):
+//   B is no longer a blind counter-swing scan. A committed-signal history
+//   now backs a qualification hierarchy inside the interior window:
+//     BULL frame: DST in window (max body-high wins) → SMT ▼ (coordinate
+//       refined to the body extreme within ±pivS of the crack bar) →
+//       raw scan fallback.
+//     BEAR frame: SMT ▲ (refined likewise) → raw scan fallback.
+//       ACC inside a bear frame is CONTRADICTORY evidence — it never
+//       qualifies B; it raises a frame-health caution instead.
+//   PRO never touches geometry: PRO ▲ inside a bull frame's window raises
+//   the caution flag (pros still buying at the supposed terminus).
+//   B provenance is explicit: diamond faded when B is an unqualified scan,
+//   orange when the frame carries a caution; tooltip declares
+//   DST-qualified / SMT-qualified / unqualified scan. Table badges show
+//   provenance per side (D/S/U, ! = caution). "Unqualified B handling"
+//   input can refuse to build unqualified frames entirely.
+//   Terminology: "protraction extreme" renamed to the provenance-honest
+//   "counter-swing extreme (B)" throughout — the protraction equivalence
+//   was an untested extrapolation, not corpus doctrine.
+//
+//  v1.6 : external-review integration (geometry, lifecycle, coherence).
+//
+//  CORPUS DOCTRINE: SM line = Σ(open→close), professional frame, volume
+//  excluded per instruction. RT line = Σ(prior close→open), retail frame,
+//  Daily mandated. Overlay divergence "like an SMT" precedes explosive
+//  moves. All price references body-based (x-ray discipline).
+// ═════════════════════════════════════════════════════════════════════════════
+indicator("ICT X-Ray Accumulation Engine — Open/Close Cumulative Divergence",
+     shorttitle = "XR-AD",
+     overlay    = false,
+     max_labels_count = 500,
+     max_lines_count  = 500,
+     max_bars_back    = 1000)
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ① INPUT GROUPS
+// ─────────────────────────────────────────────────────────────────────────────
+const string G_CORE = "① Cumulative Engine & Frame Gate"
+const string G_NORM = "② Normalisation"
+const string G_PIV  = "③ Anchors & Divergence"
+const string G_REG  = "④ Regime State Machine"
+const string G_WAD  = "⑤ Textbook Williams A/D (reference only)"
+const string G_UI   = "⑥ Visual System"
+const string G_CH   = "⑦ Trend-Based Fib Extension (XRAY-anchored)"
+
+string unitMode  = input.string("Price", "Raw unit (display-only under normalisation)",
+     options = ["Price", "Ticks"], group = G_CORE,
+     tooltip = "Scales the raw cumulative streams. Under Z-Score / Window % normalisation this is a constant factor and does not change signal behaviour — it affects raw tooltip numbers and Raw display mode only.")
+bool   degWatch  = input.bool(true, "Watch for retail-line degeneracy", group = G_CORE)
+int    degLen    = input.int(200, "Degeneracy sample window (bars)", minval = 20, maxval = 1000, group = G_CORE)
+float  degThresh = input.float(80.0, "Degeneracy threshold (%)", minval = 0, maxval = 100, group = G_CORE)
+string gateMode  = input.string("Enforce", "Frame gate", options = ["Enforce", "Warn only"], group = G_CORE,
+     tooltip = "Enforce: signal generation is GATED while the RT frame is degenerate or the timeframe is below the gate (anchor bookkeeping continues, so the engine resumes cleanly). Warn only: signals continue, table shows the warning — research mode for continuous instruments where the RT frame is informationally dead.")
+bool   dailyGate = input.bool(true, "Require Daily or higher timeframe", group = G_CORE)
+
+string normMode  = input.string("Z-Score", "Mode",
+     options = ["Raw", "Z-Score", "Window %"], group = G_NORM,
+     tooltip = "Display + pivot-location space. Divergence classification always uses raw cumulative deltas. Note the two lines are normalised INDEPENDENTLY: the spread fill compares relative positions within each line's own window, not raw SM−RT.")
+int    normLen   = input.int(252, "Normalisation window", minval = 10, maxval = 1000, group = G_NORM)
+
+int    pivX = input.int(5, "Price-body pivot strength (XRAY stream)", minval = 1, maxval = 100, group = G_PIV)
+int    pivS = input.int(5, "SM-line pivot strength (SMT/PRO stream)", minval = 1, maxval = 100, group = G_PIV)
+bool   showXray  = input.bool(true, "X-Ray signals (price vs SM line)", group = G_PIV)
+bool   showSmt   = input.bool(true, "SMT cracks (retail line vs SM line)", group = G_PIV)
+bool   showPro   = input.bool(true, "Pro-led cracks (SM advances, public absent)", group = G_PIV)
+float  minPxTk   = input.float(0.0, "Min |ΔPX| (ticks, 0 = off)", minval = 0, group = G_PIV,
+     tooltip = "Minimum price excursion between compared anchors. Filters one-tick 'divergences'.")
+float  minFlowSd = input.float(0.0, "Min |ΔSM| (σ of SM step, 0 = off)", minval = 0, group = G_PIV,
+     tooltip = "Minimum raw flow divergence, in multiples of the rolling σ of the per-bar SM step. Filters microscopic flow deltas.")
+int    minSpan   = input.int(0, "Min bars between anchors (0 = off)", minval = 0, maxval = 500, group = G_PIV)
+
+int    regTimeout = input.int(40, "Regime timeout (bars, 0 = persist)", minval = 0, group = G_REG)
+
+bool   showWad = input.bool(false, "Plot textbook Williams A/D", group = G_WAD)
+bool   useVol  = input.bool(false, "Include volume term (non-corpus)", group = G_WAD)
+
+// ── Visual system ────────────────────────────────────────────────────────────
+color  cSM     = input.color(#2dd4bf, "Smart-Money accent", group = G_UI, inline = "pal")
+color  cRT     = input.color(#fb7185, "Retail accent", group = G_UI, inline = "pal")
+color  cWad    = input.color(color.new(#94a3b8, 45), "Textbook WAD", group = G_UI)
+bool   glowOn  = input.bool(true, "Line glow", group = G_UI, inline = "fx")
+bool   fillOn  = input.bool(true, "Spread fill (relative frame position)", group = G_UI, inline = "fx")
+int    fillT   = input.int(90, "Fill transparency", minval = 70, maxval = 98, group = G_UI)
+string lblStyleIn = input.string("Chip", "Label style", options = ["Chip", "Minimal"], group = G_UI, inline = "lbl")
+string lblSizeIn  = input.string("Tiny", "Size", options = ["Tiny", "Small", "Normal"], group = G_UI, inline = "lbl")
+bool   drawConn   = input.bool(true, "Divergence connectors (dual-leg)", group = G_UI)
+bool   chartTags  = input.bool(true, "Mirror signal tags on price chart", group = G_UI)
+bool   showTbl    = input.bool(true, "State table", group = G_UI, inline = "tbl")
+string tblPosIn   = input.string("Top Right", "", options = ["Top Right", "Top Left", "Bottom Right", "Bottom Left"], group = G_UI, inline = "tbl")
+
+// ── Trend-based fib extension ────────────────────────────────────────────────
+bool   chBull   = input.bool(true, "Bull extension (A=ACC₁ · B=prot · C=ACC₂)", group = G_CH)
+bool   chBear   = input.bool(true, "Bear extension (A=DST₁ · B=prot · C=DST₂)", group = G_CH)
+bool   chWick   = input.bool(false, "B (counter-swing) uses wicks", group = G_CH,
+     tooltip = "Default OFF: B is the opposing BODY extreme strictly between the two XRAY anchors (x-ray discipline). ON: wick extreme — the Judas is often a wick event, but wick geometry is platform-variant.")
+string cModeIn  = input.string("Strict (inside A→B)", "C validity", options = ["Strict (inside A→B)", "Allow sweep"], group = G_CH,
+     tooltip = "Strict: C must retrace inside the A→B leg (standard TBFE geometry). Allow sweep: C may exceed A by up to the sweep tolerance — the ICT stop-hunt through the prior extreme as accumulation/distribution completion.")
+float  sweepTol = input.float(0.25, "Max sweep beyond A (× leg)", minval = 0.0, maxval = 1.0, step = 0.05, group = G_CH)
+string bModeIn  = input.string("Allow (flag)", "Unqualified B handling", options = ["Allow (flag)", "Refuse to build"], group = G_CH,
+     tooltip = "When no DST/SMT signal qualifies B inside the interior window: Allow (flag) falls back to the raw counter-swing scan with a faded provenance-flagged diamond. Refuse to build draws nothing until a signal-qualified frame exists.")
+string chRatios = input.string("0, 0.7071, 1, 1.4142, 2, 2.4142", "Extension ratios (CSV)", group = G_CH,
+     tooltip = "level(r) = C + (B − A) · r. Default √2 ladder. Capped at 16 ratios, deduplicated, sorted, |r| ≤ 10.")
+bool   chExtend = input.bool(true, "Extend levels right", group = G_CH)
+bool   chLbls   = input.bool(true, "Ratio + A/B/C text labels", group = G_CH, inline = "chl",
+     tooltip = "The B counter-swing diamond is structural and always drawn.")
+int    chLblOff = input.int(8, "Label offset (bars)", minval = 1, maxval = 100, group = G_CH, inline = "chl")
+
+string lblSz = lblSizeIn == "Tiny" ? size.tiny : lblSizeIn == "Small" ? size.small : size.normal
+const color cInk        = #0b1215
+const color cMuted      = #94a3b8
+const int   CH_MAX_SPAN = 900     // hard span cap for the B scan
+const int   RATIO_CAP   = 16      // ratio ladder budget
+const int   POOL_LN     = 380     // signal-line budget (headroom reserved for extensions)
+const int   POOL_LB     = 380     // signal-label budget
+// Signal-history class codes.
+const int   CLS_DST   = 1
+const int   CLS_ACC   = 2
+const int   CLS_SMTUP = 3
+const int   CLS_SMTDN = 4
+const int   CLS_PROUP = 5
+const int   CLS_PRODN = 6
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ② CUMULATIVE ENGINE + FRAME GATE
+// ─────────────────────────────────────────────────────────────────────────────
+float unitDiv = unitMode == "Ticks" ? syminfo.mintick : 1.0
+
+float smNet = (close - open) / unitDiv
+float rtNet = nz((open - close[1]) / unitDiv)
+
+var float smLine = 0.0
+var float rtLine = 0.0
+smLine += smNet
+rtLine += rtNet
+
+// First bar has no prior close — excluded from the degeneracy count.
+bool  gapDead    = not na(close[1]) and math.abs(open - close[1]) <= syminfo.mintick * 0.5
+float degPct     = 100.0 * math.sum(gapDead ? 1.0 : 0.0, degLen) / degLen
+bool  degenerate = degWatch and degPct >= degThresh
+
+bool tfOk        = not dailyGate or timeframe.isdaily or timeframe.isweekly or timeframe.ismonthly
+bool frameOk     = tfOk and not degenerate
+bool engineReady = gateMode == "Warn only" or frameOk
+
+float wadStep = na(close[1]) ? 0.0 :
+     close > close[1] ? close - math.min(low,  close[1]) :
+     close < close[1] ? close - math.max(high, close[1]) : 0.0
+var float wadLine = 0.0
+wadLine += useVol ? wadStep * nz(volume, 1.0) : wadStep
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ③ NORMALISATION
+// ─────────────────────────────────────────────────────────────────────────────
+f_norm(float src) =>
+    float m  = ta.sma(src, normLen)
+    float s  = ta.stdev(src, normLen)
+    float z  = na(s) or s == 0.0 ? na : (src - m) / s
+    float hi = ta.highest(src, normLen)
+    float lo = ta.lowest(src, normLen)
+    float w  = na(hi) or na(lo) or hi == lo ? na : 100.0 * (src - lo) / (hi - lo)
+    normMode == "Z-Score" ? z : normMode == "Window %" ? w : src
+
+float smN  = f_norm(smLine)
+float rtN  = f_norm(rtLine)
+float wadN = f_norm(wadLine)
+
+// σ of the per-bar SM step, for the flow-magnitude threshold.
+float flowSd = ta.stdev(smNet, normLen)
+
+float bodyHi = math.max(open, close)
+float bodyLo = math.min(open, close)
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ③b CONFIRMED-BAR RING BUFFER  (deterministic backing store for scans)
+// ─────────────────────────────────────────────────────────────────────────────
+var array<int>   rbBar = array.new<int>()
+var array<float> rbBHi = array.new<float>()
+var array<float> rbBLo = array.new<float>()
+var array<float> rbHi  = array.new<float>()
+var array<float> rbLo  = array.new<float>()
+
+if barstate.isconfirmed
+    rbBar.push(bar_index)
+    rbBHi.push(bodyHi)
+    rbBLo.push(bodyLo)
+    rbHi.push(high)
+    rbLo.push(low)
+    if rbBar.size() > CH_MAX_SPAN + 50
+        rbBar.shift()
+        rbBHi.shift()
+        rbBLo.shift()
+        rbHi.shift()
+        rbLo.shift()
+
+f_rbIdx(int b) =>
+    int n = rbBar.size()
+    n == 0 ? -1 : n - 1 - (rbBar.last() - b)
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ③c COMMITTED-SIGNAL HISTORY
+//     Every committed signal is recorded (anchor bar, class, body extreme)
+//     so the extension module can qualify B by evidence, not blind scan.
+// ─────────────────────────────────────────────────────────────────────────────
+var array<int>   shBar = array.new<int>()
+var array<int>   shCls = array.new<int>()
+var array<float> shPx  = array.new<float>()
+
+f_shPush(int b, int cls, float px) =>
+    shBar.push(b)
+    shCls.push(cls)
+    shPx.push(px)
+    if shBar.size() > 400
+        shBar.shift()
+        shCls.shift()
+        shPx.shift()
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ④ DUAL ANCHOR PIVOTS
+//     Stream X — price-body pivots (chart space; already displayed space).
+//     Stream S — pivots on the DISPLAYED SM series, so labelled pivots are
+//     pivots of what you see. Classification deltas remain RAW.
+// ─────────────────────────────────────────────────────────────────────────────
+float sigSM = normMode == "Raw" ? smLine : smN
+
+float phX = ta.pivothigh(bodyHi, pivX, pivX)
+float plX = ta.pivotlow(bodyLo,  pivX, pivX)
+float phS = ta.pivothigh(sigSM, pivS, pivS)
+float plS = ta.pivotlow(sigSM,  pivS, pivS)
+
+type Anchor
+    int   b
+    float sm
+    float rt
+    float px
+    float y
+    float ry
+
+var Anchor xHi = na
+var Anchor xLo = na
+var Anchor sHi = na
+var Anchor sLo = na
+
+var Anchor accPrev = na
+var Anchor accLast = na
+var Anchor dstPrev = na
+var Anchor dstLast = na
+
+string sigTxt  = na
+int    sigDir  = 0
+int    xrayDir = 0
+bool   newBullCh = false
+bool   newBearCh = false
+var string lastSigTxt = "—"
+var int    lastSigBar = na
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑤ DRAWING POOLS + VISUAL PRIMITIVES
+//     All signal drawings pass through FIFO pools with reserved headroom so
+//     the platform garbage collector can never delete the live extensions.
+// ─────────────────────────────────────────────────────────────────────────────
+var array<line>  sigLn = array.new<line>()
+var array<label> sigLb = array.new<label>()
+
+f_ln(line l) =>
+    sigLn.push(l)
+    if sigLn.size() > POOL_LN
+        line.delete(sigLn.shift())
+    l
+
+f_lb(label x) =>
+    sigLb.push(x)
+    if sigLb.size() > POOL_LB
+        label.delete(sigLb.shift())
+    x
+
+f_fmt(float x) =>
+    (x > 0 ? "+" : "") + str.tostring(x, "#.##")
+
+f_pxOk(float dPX) =>
+    minPxTk <= 0 or math.abs(dPX) >= minPxTk * syminfo.mintick
+
+f_flowOk(float dSM) =>
+    minFlowSd <= 0 or (not na(flowSd) and flowSd > 0 and math.abs(dSM) >= minFlowSd * flowSd)
+
+f_spanOk(int newB, int oldB) =>
+    minSpan <= 0 or newB - oldB >= minSpan
+
+f_label(Anchor a, string code, string tip, int dir, bool isHigh) =>
+    color cc = dir > 0 ? cSM : cRT
+    if lblStyleIn == "Chip"
+        f_lb(label.new(a.b, a.y, code,
+             style     = isHigh ? label.style_label_down : label.style_label_up,
+             color     = color.new(cc, 8),
+             textcolor = cInk,
+             size      = lblSz,
+             tooltip   = tip))
+    else
+        f_lb(label.new(a.b, a.y, (dir > 0 ? "▲ " : "▼ ") + code,
+             style     = label.style_none,
+             textcolor = cc,
+             size      = lblSz,
+             tooltip   = tip))
+
+f_chart(Anchor a, string code, string tip, int dir, bool isHigh) =>
+    if chartTags
+        f_lb(label.new(a.b, a.px, code,
+             style     = isHigh ? label.style_label_down : label.style_label_up,
+             color     = color.new(dir > 0 ? cSM : cRT, 12),
+             textcolor = cInk,
+             size      = size.tiny,
+             tooltip   = tip,
+             force_overlay = true))
+
+f_connS(Anchor p, Anchor a, int dir) =>
+    if drawConn
+        color cc = dir > 0 ? cSM : cRT
+        if not na(p.y) and not na(a.y)
+            f_ln(line.new(p.b, p.y, a.b, a.y, color = color.new(cc, 10), width = 2))
+            f_lb(label.new(p.b, p.y, "", style = label.style_diamond, color = color.new(cc, 20), size = size.tiny))
+            f_lb(label.new(a.b, a.y, "", style = label.style_diamond, color = color.new(cc, 20), size = size.tiny))
+        if not na(p.ry) and not na(a.ry)
+            f_ln(line.new(p.b, p.ry, a.b, a.ry, color = color.new(cc, 55), width = 1, style = line.style_dashed))
+
+f_connX(Anchor p, Anchor a, int dir) =>
+    if drawConn
+        color cc = dir > 0 ? cSM : cRT
+        f_ln(line.new(p.b, p.px, a.b, a.px, color = color.new(cc, 10), width = 2, force_overlay = true))
+        if not na(p.y) and not na(a.y)
+            f_ln(line.new(p.b, p.y, a.b, a.y, color = color.new(cc, 35), width = 1, style = line.style_dashed))
+            f_lb(label.new(a.b, a.y, "", style = label.style_diamond, color = color.new(cc, 20), size = size.tiny))
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑥ TREND-BASED FIB EXTENSION MODULE
+//     A = older same-class XRAY anchor · B = interior counter-swing extreme
+//     C = newer same-class XRAY anchor · level(r) = C + (B − A) · r
+//     Extension objects are NOT pooled: lifecycle is transactional.
+// ─────────────────────────────────────────────────────────────────────────────
+type FibExt
+    array<line>  ln
+    array<label> lb
+    string prov
+    bool   caution
+
+f_wipe(FibExt c) =>
+    if not na(c)
+        for l in c.ln
+            line.delete(l)
+        for lb_ in c.lb
+            label.delete(lb_)
+
+// Signal-qualified B search per the anchor-role hierarchy:
+//   BULL: DST in interior window (max body-high wins; the anchor's own px
+//         IS the coordinate) → SMT ▼ (coordinate refined to the body
+//         extreme within ±pivS of the crack bar, clamped to interior) →
+//         nothing (caller falls back to raw scan).
+//   BEAR: SMT ▲ (refined likewise) → nothing. ACC never qualifies a bear
+//         B — accumulation inside the markdown leg contradicts the frame.
+f_findQualB(int b1, int b2, int dir) =>
+    int   qb   = na
+    float qv   = na
+    int   prov = 0
+    int n = shBar.size()
+    if dir > 0
+        for i = 0 to n - 1
+            int sb = shBar.get(i)
+            if sb > b1 and sb < b2 and shCls.get(i) == CLS_DST
+                float v = shPx.get(i)
+                if na(qv) or v > qv
+                    qv := v
+                    qb := sb
+                    prov := 2
+    if prov == 0
+        int wantCls = dir > 0 ? CLS_SMTDN : CLS_SMTUP
+        for i = 0 to n - 1
+            int sb = shBar.get(i)
+            if sb > b1 and sb < b2 and shCls.get(i) == wantCls
+                int wLo = math.max(b1 + 1, sb - pivS)
+                int wHi = math.min(b2 - 1, sb + pivS)
+                for b = wLo to wHi
+                    int ri = f_rbIdx(b)
+                    if ri >= 0 and ri < rbBar.size()
+                        float v = dir > 0 ? (chWick ? rbHi.get(ri) : rbBHi.get(ri))
+                             : (chWick ? rbLo.get(ri) : rbBLo.get(ri))
+                        if not na(v) and (na(qv) or (dir > 0 ? v > qv : v < qv))
+                            qv := v
+                            qb := b
+                            prov := 1
+    [qb, qv, prov]
+
+// Frame-health caution: counter-frame evidence inside the interior window.
+//   BULL: PRO ▲ (pros still buying at the supposed terminus).
+//   BEAR: ACC (accumulation inside the markdown leg).
+f_frameCaution(int b1, int b2, int dir) =>
+    bool cau = false
+    int badCls = dir > 0 ? CLS_PROUP : CLS_ACC
+    for i = 0 to shBar.size() - 1
+        int sb = shBar.get(i)
+        if sb > b1 and sb < b2 and shCls.get(i) == badCls
+            cau := true
+    cau
+
+// Ratio CSV: capped, deduplicated, |r| ≤ 10, sorted ascending.
+var array<float> chR = array.new<float>()
+if barstate.isfirst
+    string clean = str.replace_all(chRatios, " ", "")
+    array<string> parts = str.split(clean, ",")
+    for p in parts
+        float v = str.tonumber(p)
+        if not na(v) and math.abs(v) <= 10.0 and chR.indexof(v) < 0 and chR.size() < RATIO_CAP
+            chR.push(v)
+    if chR.size() == 0
+        chR.push(1.0)
+    chR.sort(order.ascending)
+
+f_buildExt(Anchor a1, Anchor a2, int dir) =>
+    FibExt c = FibExt.new(array.new<line>(), array.new<label>(), "—", false)
+    int span = a2.b - a1.b
+    // Robust coverage: indices in range AND stored bars equal requested bars.
+    int n  = rbBar.size()
+    int iA = f_rbIdx(a1.b)
+    int iC = f_rbIdx(a2.b)
+    bool covered = iA >= 0 and iA < n and iC >= 0 and iC < n
+         and rbBar.get(iA) == a1.b and rbBar.get(iC) == a2.b
+    if span >= 2 and span <= CH_MAX_SPAN and covered
+        color cc = dir > 0 ? cSM : cRT
+        color co = dir > 0 ? cRT : cSM
+        // ── B: signal-qualified search, raw interior scan as fallback ──
+        [qb, qv, qprov] = f_findQualB(a1.b, a2.b, dir)
+        float bV   = qv
+        int   bB   = qb
+        int   prov = qprov
+        if na(bV)
+            for b = a1.b + 1 to a2.b - 1
+                int i = f_rbIdx(b)
+                if i >= 0 and i < n
+                    float v = dir > 0 ? (chWick ? rbHi.get(i) : rbBHi.get(i))
+                         : (chWick ? rbLo.get(i) : rbBLo.get(i))
+                    if not na(v) and (na(bV) or (dir > 0 ? v > bV : v < bV))
+                        bV := v
+                        bB := b
+            prov := 0
+        bool cau = f_frameCaution(a1.b, a2.b, dir)
+        bool allowUnq = bModeIn == "Allow (flag)"
+        bool bOk = not na(bV) and bB > a1.b and bB < a2.b and (prov > 0 or allowUnq)
+        float leg = bOk ? bV - a1.px : na       // B − A, signed
+        bool legOk = bOk and (dir > 0 ? leg > 0 : leg < 0)
+        // ── C validity: explicit contract ──
+        bool strictC = cModeIn == "Strict (inside A→B)"
+        bool cOk = legOk and (dir > 0
+             ? (a2.px < bV and (strictC ? a2.px > a1.px : a2.px >= a1.px - sweepTol * math.abs(leg)))
+             : (a2.px > bV and (strictC ? a2.px < a1.px : a2.px <= a1.px + sweepTol * math.abs(leg))))
+        if cOk
+            c.prov    := prov == 2 ? "DST-qualified" : prov == 1 ? "SMT-qualified" : "unqualified scan"
+            c.caution := cau
+            // ── A→B→C pivot polyline ──
+            c.ln.push(line.new(a1.b, a1.px, bB, bV, color = color.new(cc, 30), width = 1, style = line.style_dotted, force_overlay = true))
+            c.ln.push(line.new(bB, bV, a2.b, a2.px, color = color.new(cc, 30), width = 1, style = line.style_dotted, force_overlay = true))
+            if chLbls
+                c.lb.push(label.new(a1.b, a1.px, "A", style = label.style_none, textcolor = color.new(cc, 20), size = size.tiny, force_overlay = true))
+                c.lb.push(label.new(bB,  bV,    "B", style = label.style_none, textcolor = color.new(co, 20), size = size.tiny, force_overlay = true))
+                c.lb.push(label.new(a2.b, a2.px, "C", style = label.style_none, textcolor = color.new(cc, 20), size = size.tiny, force_overlay = true))
+            // ── Extension ladder from C ──
+            int lineEnd = bar_index + 20
+            for r in chR
+                float lv = a2.px + leg * r
+                bool isBase = math.abs(r) < 1e-9
+                bool isFull = math.abs(r - 1.0) < 1e-9
+                line l = line.new(a2.b, lv, lineEnd, lv,
+                     color  = color.new(cc, isBase ? 0 : isFull ? 20 : 55),
+                     width  = isBase or isFull ? 2 : 1,
+                     style  = isBase or isFull ? line.style_solid : line.style_dashed,
+                     extend = chExtend ? extend.right : extend.none,
+                     force_overlay = true)
+                c.ln.push(l)
+                if chLbls
+                    int lx = chExtend ? a2.b + chLblOff : math.min(a2.b + chLblOff, lineEnd)
+                    label rl = label.new(lx, lv,
+                         str.tostring(r, "#.####") + "  ·  " + str.tostring(lv, format.mintick),
+                         style = label.style_none, textcolor = color.new(cc, 25),
+                         size = size.tiny, force_overlay = true)
+                    c.lb.push(rl)
+            // ── B marker: provenance-styled counter-swing extreme ──
+            color bCol = cau ? color.orange : co
+            int   bTr  = prov > 0 ? 15 : 45     // faded when unqualified
+            label pm = label.new(bB, bV, "",
+                 style = label.style_diamond, color = color.new(bCol, bTr),
+                 size = size.tiny, force_overlay = true,
+                 tooltip = "B — counter-swing extreme (leg terminus)\n"
+                      + c.prov + (cau ? "\n⚠ frame caution: " + (dir > 0 ? "PRO ▲ inside window" : "ACC inside window") : "")
+                      + "\n" + (chWick ? "wick " : "body ") + str.tostring(bV, format.mintick)
+                      + "\ninterior (" + str.tostring(a1.b) + " → " + str.tostring(a2.b) + ") · B @ bar " + str.tostring(bB))
+            c.lb.push(pm)
+    c
+
+var FibExt bullExt = na
+var FibExt bearExt = na
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑦ STREAM S — SMT / PRO CLASSIFIER (displayed-space anchors, raw deltas)
+//     Gated by engineReady; anchor bookkeeping always continues.
+// ─────────────────────────────────────────────────────────────────────────────
+if not na(phS) and barstate.isconfirmed
+    Anchor a = Anchor.new(bar_index - pivS, smLine[pivS], rtLine[pivS], bodyHi[pivS], smN[pivS], rtN[pivS])
+    if not na(sHi) and engineReady
+        float dSM = a.sm - sHi.sm
+        float dRT = a.rt - sHi.rt
+        string code = na
+        int    dir  = 0
+        if showSmt and dRT > 0 and dSM < 0 and f_flowOk(dSM) and f_spanOk(a.b, sHi.b)
+            sigTxt := "SMT CRACK ▼"
+            code   := "SMT"
+            dir    := -1
+        else if showPro and dRT < 0 and dSM > 0 and f_flowOk(dSM) and f_spanOk(a.b, sHi.b)
+            sigTxt := "PRO-LED ▲"
+            code   := "PRO"
+            dir    := 1
+        if dir != 0
+            sigDir := dir
+            string tip = sigTxt
+                 + "\nΔSM(raw) " + f_fmt(dSM) + "  ·  ΔRT(raw) " + f_fmt(dRT)
+                 + "\n" + str.tostring(a.b - sHi.b) + " bars between anchors"
+                 + "\nconfirmed +" + str.tostring(pivS) + " bars after pivot"
+            f_label(a, code, tip, dir, true)
+            f_connS(sHi, a, dir)
+            f_chart(a, code, tip, dir, true)
+            f_shPush(a.b, code == "SMT" ? CLS_SMTDN : CLS_PROUP, a.px)
+    sHi := a
+
+if not na(plS) and barstate.isconfirmed
+    Anchor a = Anchor.new(bar_index - pivS, smLine[pivS], rtLine[pivS], bodyLo[pivS], smN[pivS], rtN[pivS])
+    if not na(sLo) and engineReady
+        float dSM = a.sm - sLo.sm
+        float dRT = a.rt - sLo.rt
+        string code = na
+        int    dir  = 0
+        if showSmt and dRT < 0 and dSM > 0 and f_flowOk(dSM) and f_spanOk(a.b, sLo.b)
+            sigTxt := "SMT CRACK ▲"
+            code   := "SMT"
+            dir    := 1
+        else if showPro and dRT > 0 and dSM < 0 and f_flowOk(dSM) and f_spanOk(a.b, sLo.b)
+            sigTxt := "PRO-LED ▼"
+            code   := "PRO"
+            dir    := -1
+        if dir != 0
+            sigDir := dir
+            string tip = sigTxt
+                 + "\nΔSM(raw) " + f_fmt(dSM) + "  ·  ΔRT(raw) " + f_fmt(dRT)
+                 + "\n" + str.tostring(a.b - sLo.b) + " bars between anchors"
+                 + "\nconfirmed +" + str.tostring(pivS) + " bars after pivot"
+            f_label(a, code, tip, dir, false)
+            f_connS(sLo, a, dir)
+            f_chart(a, code, tip, dir, false)
+            f_shPush(a.b, code == "SMT" ? CLS_SMTUP : CLS_PRODN, a.px)
+    sLo := a
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑧ STREAM X — XRAY CLASSIFIER with same-bar arbitration
+//     Candidates evaluated first, then arbitrated (larger |ΔPX| wins; exact
+//     tie suppresses both as an ambiguous outside body), then committed.
+//     Extension replacement is transactional.
+// ─────────────────────────────────────────────────────────────────────────────
+Anchor newHiA = na
+Anchor newLoA = na
+bool   dstCand = false
+bool   accCand = false
+float  dstDPX = na
+float  dstDSM = na
+float  accDPX = na
+float  accDSM = na
+Anchor dstRef = na
+Anchor accRef = na
+
+if not na(phX) and barstate.isconfirmed
+    Anchor a = Anchor.new(bar_index - pivX, smLine[pivX], rtLine[pivX], bodyHi[pivX], smN[pivX], rtN[pivX])
+    newHiA := a
+    if not na(xHi) and showXray and engineReady
+        float dSM = a.sm - xHi.sm
+        float dPX = a.px - xHi.px
+        if dPX > 0 and dSM < 0 and f_pxOk(dPX) and f_flowOk(dSM) and f_spanOk(a.b, xHi.b)
+            dstCand := true
+            dstDPX  := dPX
+            dstDSM  := dSM
+            dstRef  := xHi
+
+if not na(plX) and barstate.isconfirmed
+    Anchor a = Anchor.new(bar_index - pivX, smLine[pivX], rtLine[pivX], bodyLo[pivX], smN[pivX], rtN[pivX])
+    newLoA := a
+    if not na(xLo) and showXray and engineReady
+        float dSM = a.sm - xLo.sm
+        float dPX = a.px - xLo.px
+        if dPX < 0 and dSM > 0 and f_pxOk(dPX) and f_flowOk(dSM) and f_spanOk(a.b, xLo.b)
+            accCand := true
+            accDPX  := dPX
+            accDSM  := dSM
+            accRef  := xLo
+
+// Arbitration.
+if dstCand and accCand
+    if math.abs(dstDPX) > math.abs(accDPX)
+        accCand := false
+    else if math.abs(accDPX) > math.abs(dstDPX)
+        dstCand := false
+    else
+        dstCand := false
+        accCand := false
+
+// Commit DST.
+if dstCand
+    sigTxt  := "XRAY DISTRIBUTION"
+    sigDir  := -1
+    xrayDir := -1
+    string tip = sigTxt
+         + "\nΔPX(raw) " + f_fmt(dstDPX) + "  ·  ΔSM(raw) " + f_fmt(dstDSM)
+         + "\nprice bodies HH on hollow professional flow"
+         + "\n" + str.tostring(newHiA.b - dstRef.b) + " bars between anchors"
+         + "\nconfirmed +" + str.tostring(pivX) + " bars after pivot"
+    f_label(newHiA, "DST", tip, -1, true)
+    f_connX(dstRef, newHiA, -1)
+    f_chart(newHiA, "DST", tip, -1, true)
+    f_shPush(newHiA.b, CLS_DST, newHiA.px)
+    if not na(dstLast)
+        dstPrev := dstLast
+    dstLast := newHiA
+    if chBear and not na(dstPrev)
+        FibExt cand = f_buildExt(dstPrev, dstLast, -1)
+        if cand.ln.size() > 0
+            f_wipe(bearExt)
+            bearExt := cand
+            newBearCh := true
+
+// Commit ACC.
+if accCand
+    sigTxt  := "XRAY ACCUMULATION"
+    sigDir  := 1
+    xrayDir := 1
+    string tip = sigTxt
+         + "\nΔPX(raw) " + f_fmt(accDPX) + "  ·  ΔSM(raw) " + f_fmt(accDSM)
+         + "\nprice bodies LL while professionals absorb"
+         + "\n" + str.tostring(newLoA.b - accRef.b) + " bars between anchors"
+         + "\nconfirmed +" + str.tostring(pivX) + " bars after pivot"
+    f_label(newLoA, "ACC", tip, 1, false)
+    f_connX(accRef, newLoA, 1)
+    f_chart(newLoA, "ACC", tip, 1, false)
+    f_shPush(newLoA.b, CLS_ACC, newLoA.px)
+    if not na(accLast)
+        accPrev := accLast
+    accLast := newLoA
+    if chBull and not na(accPrev)
+        FibExt cand = f_buildExt(accPrev, accLast, 1)
+        if cand.ln.size() > 0
+            f_wipe(bullExt)
+            bullExt := cand
+            newBullCh := true
+
+// Anchor bookkeeping (always, gated or not).
+if not na(newHiA)
+    xHi := newHiA
+if not na(newLoA)
+    xLo := newLoA
+
+if sigDir != 0
+    lastSigTxt := sigTxt
+    lastSigBar := bar_index
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑨ REGIME STATE MACHINE — XRAY verdicts outrank SMT/PRO on conflict bars
+// ─────────────────────────────────────────────────────────────────────────────
+var int regime    = 0
+var int regimeBar = na
+int effDir = xrayDir != 0 ? xrayDir : sigDir
+if effDir != 0
+    regime    := effDir
+    regimeBar := bar_index
+if regTimeout > 0 and regime != 0 and not na(regimeBar) and bar_index - regimeBar >= regTimeout
+    regime := 0
+
+bgcolor(regime ==  1 ? color.new(cSM, 95) :
+     regime == -1 ? color.new(cRT, 95) : na)
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑩ RENDERING
+// ─────────────────────────────────────────────────────────────────────────────
+plot(glowOn ? smN : na, "SM glow", color = color.new(cSM, 84), linewidth = 5, editable = false)
+plot(glowOn ? rtN : na, "RT glow", color = color.new(cRT, 88), linewidth = 4, editable = false)
+
+pSM = plot(smN, "Smart-Money Line (open → close)", color = cSM, linewidth = 2)
+pRT = plot(rtN, "Retail Line (prior close → open)", color = color.new(cRT, 20), linewidth = 1)
+plot(showWad ? wadN : na, "Textbook Williams A/D", color = cWad, linewidth = 1)
+
+// NOTE: lines are normalised independently — this fill compares each line's
+// RELATIVE position within its own window, not the raw SM − RT spread.
+fill(pSM, pRT, color = fillOn ? (smN >= rtN ? color.new(cSM, fillT) : color.new(cRT, fillT)) : na,
+     title = "Relative frame position")
+
+plot(normMode == "Window %" ? 50.0 : 0.0, "Equilibrium", color = color.new(cMuted, 78), linewidth = 1, editable = false)
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑪ STATE TABLE
+// ─────────────────────────────────────────────────────────────────────────────
+f_pos(string p) =>
+    p == "Top Left" ? position.top_left : p == "Bottom Right" ? position.bottom_right :
+     p == "Bottom Left" ? position.bottom_left : position.top_right
+
+f_extBadge(FibExt e, string arrow) =>
+    na(e) or e.ln.size() == 0 ? "·" :
+     arrow + (e.prov == "DST-qualified" ? "D" : e.prov == "SMT-qualified" ? "S" : "U") + (e.caution ? "!" : "")
+
+var table tbl = table.new(f_pos(tblPosIn), 2, 8, bgcolor = color.new(#0d1418, 18), border_width = 0, frame_width = 0)
+if showTbl and barstate.islast
+    string regTxt = regime == 1 ? "ACCUMULATION" : regime == -1 ? "DISTRIBUTION" : "NEUTRAL"
+    color  regCol = regime == 1 ? cSM : regime == -1 ? cRT : cMuted
+    string engTxt = frameOk ? "READY" : (gateMode == "Warn only" ? "WARN — " : "GATED — ") + (tfOk ? "degenerate RT" : "sub-daily TF")
+    color  engCol = frameOk ? cSM : color.orange
+    string sigAge = na(lastSigBar) ? "—" : lastSigTxt + "  ·  " + str.tostring(bar_index - lastSigBar) + "b"
+    string tfTxt  = degenerate ? "⚠ degenerate — use Daily" : timeframe.isdaily ? "Daily ✓" : timeframe.period
+    string chTxt  = f_extBadge(bullExt, "▲") + " / " + f_extBadge(bearExt, "▼")
+    tbl.cell(0, 0, "XR-AD · X-RAY ENGINE", text_color = color.new(color.white, 25), text_size = size.tiny, text_halign = text.align_left)
+    table.merge_cells(tbl, 0, 0, 1, 0)
+    tbl.cell(0, 1, "Engine",   text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+    tbl.cell(1, 1, "● " + engTxt, text_color = engCol, text_size = size.tiny, text_halign = text.align_right)
+    tbl.cell(0, 2, "Regime",   text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+    tbl.cell(1, 2, "● " + regTxt, text_color = regCol, text_size = size.tiny, text_halign = text.align_right)
+    tbl.cell(0, 3, "Last",     text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+    tbl.cell(1, 3, sigAge,     text_color = color.new(color.white, 15), text_size = size.tiny, text_halign = text.align_right)
+    tbl.cell(0, 4, "Anchors",  text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+    tbl.cell(1, 4, "Dual · PX " + str.tostring(pivX) + " / SM " + str.tostring(pivS), text_color = color.new(color.white, 15), text_size = size.tiny, text_halign = text.align_right)
+    tbl.cell(0, 5, "Extensions", text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+    tbl.cell(1, 5, chTxt,      text_color = color.new(color.white, 15), text_size = size.tiny, text_halign = text.align_right)
+    tbl.cell(0, 6, "Gap deg.", text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+    tbl.cell(1, 6, str.tostring(degPct, "#.0") + " %", text_color = degenerate ? color.orange : color.new(color.white, 15), text_size = size.tiny, text_halign = text.align_right)
+    tbl.cell(0, 7, "Frame",    text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+    tbl.cell(1, 7, tfTxt,      text_color = degenerate ? color.orange : color.new(color.white, 15), text_size = size.tiny, text_halign = text.align_right)
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ⑫ ALERTS  (fire on the confirmation bar)
+// ─────────────────────────────────────────────────────────────────────────────
+alertcondition(sigDir ==  1, "XR-AD · Bullish crack",  "XR-AD: bullish divergence crack (accumulation frame) on {{ticker}} {{interval}}")
+alertcondition(sigDir == -1, "XR-AD · Bearish crack",  "XR-AD: bearish divergence crack (distribution frame) on {{ticker}} {{interval}}")
+alertcondition(xrayDir != 0, "XR-AD · X-Ray signal",   "XR-AD: x-ray price/SM frame divergence (ACC or DST) on {{ticker}} {{interval}}")
+alertcondition(newBullCh,    "XR-AD · Bull extension rebuilt", "XR-AD: bull trend-based fib extension rebuilt (validated) on {{ticker}} {{interval}}")
+alertcondition(newBearCh,    "XR-AD · Bear extension rebuilt", "XR-AD: bear trend-based fib extension rebuilt (validated) on {{ticker}} {{interval}}")
+alertcondition(degenerate and not degenerate[1], "XR-AD · Degenerate frame", "XR-AD: retail line degenerate on this frame — engine " + "gating per settings")
