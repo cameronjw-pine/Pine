@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+
+# ICT Range Engine: downloaded data and caches are never committed
+ict-re/.cache/
