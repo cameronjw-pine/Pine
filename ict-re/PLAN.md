@@ -56,9 +56,12 @@ the agent briefs. A new session or agent reads these two files and nothing else.
 
 ### 2.1 Definitions (per timeframe; lows mirror highs with the inequalities reversed)
 
-- **Short-term high (ST).** A bar whose high is strictly above the high of the bar before it
-  and the high of the bar after it. Price: that bar's high. Time: that bar's open time. Known
-  at the close of the bar after it.
+- **Short-term high (ST).** A bar whose high is strictly above the high of the bar after it
+  and strictly above the nearest earlier high that differs from it. Equal neighbouring highs
+  therefore count as one candle: a run of equal highs is one swing, marked on its last bar,
+  when the bar before the run and the bar after the run are both lower. With no equal
+  neighbours this is exactly the three-candle swing. Price: that bar's high. Time: that
+  bar's open time. Known at the close of the bar after it.
 - **Intermediate-term high (IT).** An ST high whose two neighbours in the sequence of ST
   highs, the one before and the one after, are both strictly lower. Known when the ST high
   after it becomes known.
@@ -68,7 +71,8 @@ the agent briefs. A new session or agent reads these two files and nothing else.
 - That is the whole rule. No minimum size, no dedupe, no "broken" state, no other filter.
 
 Grades: ST is A (Volume 4: three candles, per the baseline header and C-38). IT and LT are B
-(reference: toodegrees; corpus citation owed). Strict ties are C. The default tier is C.
+(reference: toodegrees; corpus citation owed). The equal-neighbour rule is C. The default
+tier is C.
 
 ### 2.2 Deliberate differences from the reference
 
@@ -76,8 +80,14 @@ Grades: ST is A (Volume 4: three candles, per the baseline header and C-38). IT 
 2. The IT and LT tests run once, when a new ST arrives, instead of on every bar. So no
    dedupe-by-price is needed, and two different swings at one price are both kept (the
    reference drops the second).
-3. Ties are strict. The reference uses `ta.highestbars(3) == -1` / `ta.lowestbars(3) == -1`,
-   whose result on equal highs depends on the built-in's tie rule (not verified here).
+3. Ties: equal neighbours count as one candle (§2.1). The reference uses
+   `ta.highestbars(3) == -1` / `ta.lowestbars(3) == -1`, whose result on equal highs depends
+   on the built-in's tie rule (not verified here); under either reading it marks one bar of
+   every equal pair whatever lies beyond the pair, so it also marks a flat step on a slope.
+   Strict comparison (the first draft of this plan, and C-38's rule) has the opposite fault:
+   it drops every plateau. Measured by the twin on ten years of EURUSD H1 (57,600 bars):
+   strict drops 609 of 26,564 short-term swings and moves about 3% of the intermediate and
+   4% of the long-term marks. Revised 2026-12-01 on that evidence.
 4. Marks are separate labels at the swing's own bar, not label copies.
 
 ### 2.3 The function (exact algorithm)
@@ -90,15 +100,17 @@ inside `if` blocks.
 ```
 highs:  sA = ST high before the latest   sB, sBt = latest ST high and its bar time
         iA = IT high before the latest   iB, iBt = latest IT high and its bar time
-        lB, lBt = latest LT high and its bar time            (all start na)
+        lB, lBt = latest LT high and its bar time
+        bH = the nearest earlier high that differs from h1          (all start na)
 ev = 0
-if h1 > h2 and h1 > high:                       # a new ST high, s = h1 at t1
+if not na(h2) and h1 != h2:  bH := h2           # h1 begins a new run; else the run goes on
+if h1 > high and not na(bH) and h1 > bH:        # a new ST high, s = h1 at t1
     if not na(sA) and sB > sA and sB > s:       # sB is intermediate-term
         if not na(iA) and iB > iA and iB > sB:  # iB is long-term
             lB := iB ; lBt := iBt ; ev += 16
         iA := iB ; iB := sB ; iBt := sBt ; ev += 4
     sA := sB ; sB := s ; sBt := t1 ; ev += 1
-lows:   the mirror, with bits 2 (ST), 8 (IT), 32 (LT)
+lows:   the mirror (its own bL), with bits 2 (ST), 8 (IT), 32 (LT)
 return [stH, stHAt, itH, itHAt, ltH, ltHAt, stL, stLAt, itL, itLAt, ltL, ltLAt, ev]
         = latest ST / IT / LT high, then low, each with its bar time, then the event mask
 ```
@@ -121,8 +133,8 @@ Tier choice, used wherever a "level and structure" reader needs a value:
   high and old low of H1, H4, D and W (profile level set, register "at a level" bit, governing
   support and resistance for Volumes 2, 8, 9) and the close-beyond trend of `f_modStructure`
   (symbol and Dollar Index).
-- **Not touched.** The register's own three-candle swings (C-38), the X-Ray line pivots
-  (`pivSh`, `f_pivLow`, `f_pivHigh`), and the whole day engine.
+- **Not touched.** The register's own three-candle swings (C-38, still strict on ties: see
+  LEDGER), the X-Ray line pivots (`pivSh`, `f_pivLow`, `f_pivHigh`), and the whole day engine.
 
 A level is the latest swing of its tier whether or not price has since traded through it, as
 in the baseline.

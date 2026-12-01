@@ -38,8 +38,9 @@ Authority for decisions and briefs: `ict-re/PLAN.md`.
   than a plain swing". Candidate pool bits for the breaker test (grade C today).
 - **Alert texts.** Six say `ICT-RE6.2`, one says `ICT-RE`. Make them version-free in the
   contract pass of v7.0.0.
-- **Equal adjacent highs.** Strict ties mean a two-bar plateau is no swing. If the eye pass
-  shows misses, treat a run of equal highs as one candle (would also change C-38).
+- **C-58 candidate · the register's swings.** C-38 is still strict on ties, so the register
+  misses a plateau that the hierarchy now marks (see Agreed). Bring C-38 to the same rule in
+  its own ledgered change; C-56 does not touch the register.
 
 ## Agreed
 
@@ -49,6 +50,11 @@ Authority for decisions and briefs: `ict-re/PLAN.md`.
   Structure". Became C-56 (PLAN §2).
 - 2026-12-01 · Mind: C-56 ships first, on the single file, as v6.7.0 (J-1). The rebuild
   follows and freezes v6.7.0.
+- 2026-12-01 · Mind: ties revised before the first compile. Equal neighbouring highs (lows)
+  count as one candle; a plateau is one swing on its last bar (PLAN §2.1, grade C). Reason:
+  the twin on ten years of EURUSD H1 showed strict ties drop 609 of 26,564 short-term swings
+  that the reference marks, all of them plateaus, and shift about 3% of intermediate and 4%
+  of long-term marks; the reference's own rule also marks flat steps on a slope.
 - Carried from earlier sessions: modules stay in one indicator; order blocks are shown as
   short lines, not boxes; events are stamped with when they became known; signals only on
   charts of 15 minutes or less.
