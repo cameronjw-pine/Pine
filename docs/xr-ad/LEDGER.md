@@ -24,9 +24,21 @@ No corpus claim has been checked against transcripts.
 - **O12 · Bear side is not the mirror of the bull side.** Two places. (a) Qualification: DST inside a bull window qualifies B, but ACC inside a bear window is treated as contradicting the frame and never qualifies B. (b) Caution: PRO ▲ cautions a bull frame; nothing cautions a bear frame except ACC, so PRO ▼ inside a bear window is silent. v1.7's changelog states (a) as deliberate without a reason. Either there is a source for the asymmetry or the mirror rule applies (ACC qualifies bear B; PRO ▼ cautions it). Grade A that the asymmetry exists; the right answer is Grade C until checked against transcripts.
 - **O13 · Flow threshold ignores span.** `minFlowSd` compares a multi-bar ΔSM with the one-bar σ of the SM step. Under a random-walk assumption ΔSM scales with √span, so a fixed multiple is stricter on short spans and looser on long ones. Off by default (0). Option: threshold × √span. Grade A for the statistics under that assumption.
 
+## Feature request 2026-12-02 (Cameron) and how it was read
+
+Asked for: body/wick choice "for SMT"; a higher timeframe than the chart that overlays correctly; better visuals; a custom range (CBDR, Flout, manual session) in place of the daily candle.
+
+- **Q1 · "Bodies or wicks for SMT" — reading taken, unconfirmed.** The SM and RT lines have no wicks, so this was read as the price side of ACC / DST (price pivots on bodies or on highs/lows). Built in B3 as an input, default Bodies. If he meant a two-symbol SMT or the B coordinate (`chWick` already exists), this input is wrong and comes out.
+- **Q2 · Custom range semantics — unanswered, not built.** Proposed reading: the range is the candle. SM step = range open → range close; RT step = previous range close → this range open. Hours to confirm, not checked against transcripts: CBDR 14:00–20:00 New York, Flout 15:00–00:00 New York. Concern to raise: a quiet range carries little of the day's variance, so the SM line goes nearly flat and RT ≈ price, which is the degenerate frame in mirror image; a variance-share gate would be needed.
+- **Q3 · "Improve the visuals" — blocked on evidence.** No render of v1.8 has been seen by the lead. Aesthetic changes wait for the two screenshots or a statement of what looks wrong.
+
 ## Agreed — decided, not yet built
 
-- none
+- **B4 · Custom range feed** (after B3 compiles and Q2 is answered). Mechanism to settle then: daily engine context with range values from lower-timeframe intrabars, if nested requests are confirmed; otherwise an event-driven feed.
+
+## In progress
+
+- **B3 · v2.0 engine/display split, engine timeframe, price-pivot source** (brief in `PLAN.md`). Engine logic frozen to v1.8.1; one `request.security` bridge; display draws by time. Parity target: blank engine timeframe + Bodies = v1.8.1.
 
 ## Built — awaiting verification on TradingView
 

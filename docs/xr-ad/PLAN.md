@@ -564,3 +564,183 @@ The audit found the header overclaims: under Enforce, a signal that v1.8 could c
 ```
 
 2. The `gateMode` input's tooltip (the one authorised exception to "input lines byte-identical"): the phrase `while the RT frame is degenerate or the timeframe is below the gate` becomes `while the RT frame is degenerate, still warming up (about the first 20 bars), or the timeframe is below the gate`. Nothing else on that line changes.
+
+---
+
+# Brief B3 — v2.0: engine/display split and engine timeframe
+
+## Decision
+
+Cameron asked for a selectable higher timeframe that overlays correctly on the chart, a body/wick choice, better visuals, and a custom range (CBDR, Flout, manual session) in place of the daily candle.
+
+All four need the same thing first: an engine that emits plain data and a display layer that draws from that data by time. Today the engine draws as it computes and addresses everything by chart `bar_index`, so it cannot run on any bars but the chart's. v2.0 makes that split and delivers the engine timeframe and the body/wick choice on top of it. The custom range is the next brief (it needs the split, plus a doctrine answer from Cameron). Purely aesthetic changes wait for screenshots of v1.8.
+
+The engine keeps its v1.8.1 logic. With the engine timeframe left blank and price pivots on Bodies, v2.0 must show the same markers on the same bars, the same frames, the same tint and the same HUD values as v1.8.1.
+
+## Files
+
+- Own: `indicators/XR-AD.pine` (v1.8.1, commit `fc870ea`, 984 lines, CRLF).
+- Read-only reference: `/home/claude/scratch/xr-ad/XR-AD_v1.8.1_baseline.pine`.
+- Scratch (yours): `/home/claude/scratch/xr-ad/B3-edit-plan.md`, `B3-checks.json`, `B3-render-audit.md`, `B3-check.py`, `B3-passes.md`.
+
+## Architecture (hard)
+
+Three regions, in this order after inputs, constants and tokens, each under its own banner:
+
+1. **ENGINE.** Types, helper functions and one function `f_engine()` that returns the output tuple below. Inside this region there is no `line.*`, `label.*`, `table.*`, `plot`, `fill`, `alert*`, no `barstate.*`, and no drawing of any kind.
+2. **BRIDGE.** Exactly one `request.security(syminfo.tickerid, engTF, f_engine(), lookahead = barmerge.lookahead_off)` call, destructured into chart-side variables. No history offset on the requested expression. No other `request.*` call in the file.
+3. **DISPLAY.** Period ledger, drawing pools, signal and frame drawing, plots, HUD, alerts. It reads only the bridge's variables and chart built-ins. It never recomputes engine logic.
+
+Engine state rule: every persistent engine variable (cumulative lines, pivot anchors, bar store, signal history, frame state, regime, counters) lives in `var` declarations inside `f_engine()` or in objects created there and passed to helpers as arguments. The engine region declares no global `var` and its functions do not read or mutate chart-side globals. Inputs and constants may be read anywhere.
+
+Confirmation rule: the engine treats every execution as a closing execution. All `barstate.isconfirmed` conditions leave the engine (the reference says the variable does not work inside `request.security`). Unconfirmed results never reach a drawing because the display acts only on finalised engine bars (trigger below); tentative realtime state is discarded by rollback.
+
+## Engine logic (frozen to v1.8.1, with four allowed differences)
+
+1. `barstate.isconfirmed` conditions removed, per the confirmation rule.
+2. Drawing calls replaced by recording into the output fields.
+3. Anchors and frame points carry the open time and close time of their engine bar (`time`, `time_close` of that bar) and a flag saying whether their price coordinate sits at that bar's open.
+4. Price-pivot source (new input, below): with Wicks, the XRAY stream pivots on `high` / `low` instead of `bodyHi` / `bodyLo`, and XRAY anchor prices are those wick prices. Everything else, including the SMT/PRO stream, the B search and `chWick`, is unchanged. With Bodies nothing changes.
+
+Every sentinel line from Brief B1 still appears (whitespace-normalised, indentation ignored) exactly as many times as in the v1.8.1 baseline, except `float lv = a2.px + leg * r`, which moves to the display as the same formula on bridged values.
+
+Bar indices keep their engine-internal use (spans, scans, the bar store). They never leave the engine as coordinates.
+
+## Engine output tuple (the only interface)
+
+Flat tuple of `int` / `float` / `bool` values, in this order. Choose identifiers, but keep engine-side and chart-side names in the same order and make the pairing checkable by script.
+
+State, every bar:
+- engine bar open time, engine bar close time
+- `smN`, `rtN`, `wadN`
+- regime
+- `degPct`, degenerate, degWarm, frameOk, tfOk
+- last signal class code (0 = none yet), engine bars since the last signal
+
+Three signal slots, in this order: SM-pivot-high signal, SM-pivot-low signal, XRAY signal. Each slot, 16 fields:
+- class code (0 = no signal on this engine bar; else the `CLS_*` code)
+- new anchor: bar open time, bar close time, price, `y`, `ry`, at-open flag
+- previous anchor: the same six
+- two deltas: SMT/PRO slots carry ΔSM then ΔRT; the XRAY slot carries ΔPX then ΔSM
+- engine bars between the two anchors
+
+Two frame states, bull then bear, 21 fields each, held from build to replacement:
+- sequence number (0 = no frame; increases by one on each successful rebuild)
+- A, B, C: bar open time, bar close time, price, at-open flag (twelve fields)
+- provenance (0 / 1 / 2), caution, B-is-wick flag
+- raw interior extreme price, its offset in engine bars after A, the tooltip's wick/body flag, B's offset after A, A→C span
+
+That is 103 fields. If Pine cannot carry that many in one tuple, stop and report under `questions`; do not split or pack on your own.
+
+## Bridge
+
+- New input: `string engTFin = input.timeframe("", "Engine timeframe (blank = chart)", group = G_CORE, tooltip = "The timeframe the engine runs on. Blank runs it on the chart's own bars. A higher timeframe runs the engine on that timeframe's full history and overlays its signals and frames on this chart by time. Lines update live; verdicts appear only when an engine bar has closed.")`
+- `engTF` resolves blank to `timeframe.period`.
+- New input: `string pxSrcIn = input.string("Bodies", "Price pivots use", options = ["Bodies", "Wicks"], group = G_PIV, tooltip = "The price side of ACC / DST. Bodies is the x-ray discipline (default). Wicks pivots on highs and lows; the wick extreme of a daily bar is located on this chart by time.")`
+- Both new inputs are declared after `chFocus`. All existing inputs keep order, names, types, defaults and titles, except `dailyGate`, retitled `"Require Daily or higher engine timeframe"`.
+- The daily gate judges the engine timeframe: `tfOk = not dailyGate or timeframe.in_seconds(engTF) >= 86400`.
+- New chart-side condition `engBelow = timeframe.in_seconds(engTF) < timeframe.in_seconds()`. When true: nothing is drawn, plots are `na`, and the HUD shows the warning below.
+
+## Display
+
+### Trigger
+
+`engFinal = barstate.isconfirmed and time_close >= <engine bar close time> and <engine bar close time> != <last processed close time>`. On `engFinal`, and only then: add the period to the ledger, draw this engine bar's signals, rebuild a frame whose sequence number changed, update the confirmed regime used for the tint, the HUD state and the alert flags. Record the processed close time.
+
+The three line plots show the bridged series as they arrive (live on the realtime bar). The SM tint uses the regime as of the last `engFinal`.
+
+### Period ledger
+
+Chart-side arrays, newest last, capped at 1500 periods: engine bar open time, the chart `time` of the bar on which that period finalised, the chart `time` of the bar holding the period's highest `high`, and of the bar holding its lowest `low`. The high/low trackers run on every chart bar and reset when `time(engTF)` changes.
+
+### Where things go on the x axis
+
+Everything is drawn with `xloc = xloc.bar_time`. For a point belonging to an engine bar with open time `tO` and close time `tC`:
+
+- Pane coordinate (anything placed at a `y` on the SM or RT line): the ledger's finalising-bar time for that period. If the period is not in the ledger: `tC - 1`.
+- Chart price coordinate, body price: at-open flag true → `tO`; false → the ledger's finalising-bar time; not in the ledger → `tC - 1`.
+- Chart price coordinate, wick price (XRAY anchors when price pivots use Wicks; B when its B-is-wick flag is true): the ledger's high-bar time for a high, low-bar time for a low; not in the ledger → `tO`.
+
+On a chart whose timeframe equals the engine's, all of these are the bar's own time.
+
+### Drawing
+
+Same visual spec as v1.8 (Brief B1 tables and addendum) and the same per-signal bundle pool as v1.8.1. Changes only:
+
+- Tooltips no longer print bar indices. Where v1.8.1 printed `interior (a → c) · B @ bar b` it prints `A→C span <n> bars · B at +<k>`; the raw-extreme line ends `@ +<k>` instead of `@ bar <b>`. Counts are engine bars.
+- Right-edge pin by time: `edgeT = time + chLblOff * timeframe.in_seconds() * 1000`, applied to level-line `x2` and ratio-label `x` at build and on every `barstate.islast` execution. The 9000-bar pin guard and `cBar` are removed if `xloc.bar_time` lines have no bars-back limit on `x1`; confirm in the reference, and if you cannot confirm, keep an equivalent guard by time and report it.
+- Levels are computed chart-side: `C price + leg * r`, `leg = B price − A price`.
+- Frame focus, ghosting, the B marker's provenance styling and `f_wipe` behave as in v1.8.1.
+
+### HUD
+
+- Compact cell (1,1): gate abnormal → the orange warning as v1.8.1; else if the engine timeframe differs from the chart's → `engTF + " → " + timeframe.period` in `cMuted`; else `""`.
+- Full "Frame" row value: `degenerate` → the v1.8.1 warning text; else `"engine " + engTF + (engine timeframe ≥ 1 day ? " ✓" : "")`, plus `" · chart " + timeframe.period` when they differ.
+- When `engBelow`: Compact (1,1) and Full "Engine" value read `"● GATED — engine TF below chart"` in orange.
+- "Last" age and the Compact age count engine bars, from the bridge.
+
+### Plots and alerts
+
+Plot calls, titles and order unchanged from v1.8.1 (series now come from the bridge; `na` when `engBelow`). The six `alertcondition` titles and messages unchanged; their conditions are chart-side flags set on `engFinal` bars. The degenerate-frame alert uses the bridged `degenerate`.
+
+## Header
+
+Line 4 becomes `//  v2.0 · Pine v6 · Confirmed-bar signals · pivot-origin markers backplotted`. Insert before the `v1.8.1 CHANGELOG` line:
+
+```
+//  v2.0 CHANGELOG — ENGINE / DISPLAY SPLIT:
+//   The engine is now one function that emits plain data and never draws.
+//   The display draws from that data by time. One bridge joins them.
+//     · Engine timeframe: blank runs on the chart's bars; a higher
+//       timeframe runs the engine on that timeframe's own history and
+//       overlays signals and frames on this chart by time. Lines update
+//       live; verdicts appear only when an engine bar has closed.
+//     · Price pivots for ACC / DST can use wicks (default: bodies).
+//     · Tooltips count engine bars instead of printing bar indices.
+//   Engine logic is v1.8.1's. With the engine timeframe blank and price
+//   pivots on Bodies the output is intended to be identical to v1.8.1;
+//   this has not been verified on a chart.
+//
+```
+
+## Method
+
+Exact-edit plan to `B3-edit-plan.md` first: it must map every v1.8.1 section to where its code lands (engine, bridge, display) and list the tuple fields with both names. Build. Three logged passes (`B3-passes.md`): pass 1 engine logic against the baseline, statement by statement; pass 2 tuple order and types on both sides of the bridge; pass 3 every drawing call against the x-axis rules and the v1.8 visual spec. Then verify.
+
+## Verification
+
+`B3-check.py` writes `B3-checks.json` with exactly these keys:
+
+```json
+{
+  "engine_region_pure": true,
+  "one_request_call": true,
+  "no_history_offset_in_request": true,
+  "no_barstate_in_engine": true,
+  "no_global_var_in_engine": true,
+  "tuple_field_count": 103,
+  "tuple_fields_aligned": true,
+  "sentinels_ok": true,
+  "existing_inputs_preserved": true,
+  "new_inputs_after_existing": true,
+  "plot_lines_order_titles_ok": true,
+  "alert_titles_unchanged": true,
+  "all_drawings_bar_time": true,
+  "no_bar_index_coordinates_in_display": true,
+  "diamond_label_count": 1,
+  "drawing_budget_ok": true,
+  "brackets_balanced": true,
+  "no_tabs": true,
+  "version_header_v20": true,
+  "spec_passes_logged": 3
+}
+```
+
+- `engine_region_pure`: none of the forbidden calls between the ENGINE banner and the BRIDGE banner.
+- `tuple_fields_aligned`: the returned tuple and the destructuring list have the same length and the same order under your naming rule.
+- `all_drawings_bar_time`: every `line.new` and `label.new` passes `xloc = xloc.bar_time`.
+- `no_bar_index_coordinates_in_display`: no drawing call or setter in the display takes a `bar_index` expression as an x coordinate.
+
+`B3-render-audit.md`: one row per drawing call and setter — element, pane or chart, which x-axis rule it uses, colour and transparency, the spec row it implements.
+
+Then send the fixed report.
