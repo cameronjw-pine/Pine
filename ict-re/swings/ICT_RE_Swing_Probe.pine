@@ -1,0 +1,133 @@
+//@version=6
+// ============================================================================
+//  ICT-RE SWING PROBE v6.7.0 — the V4 swing hierarchy of the ICT Range Engine, on its own
+//  Holds f_swings() and the structure marks section of ICT Range Engine v6.7.0 (C-56), byte for byte,
+//  with the few declarations they need, and nothing else. Lay it over the reference indicator.
+//  Swing hierarchy (short, intermediate, long term) adapted from "Simple ICT Market Structure" by toodegrees (Mozilla Public License 2.0 — https://mozilla.org/MPL/2.0/).
+// ============================================================================
+indicator("ICT-RE Swing Probe v6.7.0 — V4 swing hierarchy", "ICT-RE swings v6.7.0",
+     overlay = true, max_labels_count = 500)
+
+// ─── Declarations the two engine texts need, each as the engine has it (ink without its group)
+ink = input.color(color.new(#8a8f98, 0), "Ink (structure)")
+structGroup = "⑧f V4 · Market structure marks"
+showStructST = input.bool(false, "Short-term swings", group = structGroup, tooltip = "A · at every short-term swing of the chart timeframe: a bar whose high (low) is strictly above (below) the bar after it and the nearest earlier high (low) that differs from it. Three candles; equal neighbours count as one candle (grade C). Grade A.")
+showStructIT = input.bool(true, "Intermediate-term swings", group = structGroup, tooltip = "A △ or ▽ at every intermediate-term swing of the chart timeframe: a short-term swing between two lower (higher) short-term swings. Reference: toodegrees; corpus citation owed. Grade B.")
+showStructLT = input.bool(true, "Long-term swings", group = structGroup, tooltip = "A ▲ or ▼ at every long-term swing of the chart timeframe: an intermediate-term swing between two lower (higher) ones. Reference: toodegrees; corpus citation owed. Grade B.")
+method cap(array<label> a, int n) =>
+    while a.size() > n
+        label.delete(a.shift())
+tzNY = "America/New_York"
+f_modPx(float p) =>
+    na(p) ? "—" : str.tostring(p, format.mintick)
+f_mmBit(int mask, int bit) =>
+    math.floor(mask / bit) % 2 == 1
+
+// C-56 (v6.7.0). One swing hierarchy for every module. Short term: a bar whose high is strictly above the
+// high of the bar after it and strictly above the nearest earlier high that differs from it. Equal
+// neighbouring highs therefore count as one candle: a run of equal highs is one swing, marked on its last
+// bar, when the bar before the run and the bar after the run are both lower. With no equal neighbours
+// this is the three-candle swing. Known at the close of the bar after it. Intermediate term: a short-term
+// high whose two neighbours in the sequence of short-term highs are both strictly lower; known when the
+// short-term high after it becomes known. Long term: the same test in the sequence of intermediate-term
+// highs. Lows mirror highs. Highs and lows are separate sequences: nothing forces them to alternate.
+// No minimum size, no dedupe, no other filter. bH and bL hold the nearest earlier high and low that
+// differ from those of the bar before this one.
+// Rule adapted from "Simple ICT Market Structure" by toodegrees (MPL 2.0). State is prices and times.
+// Returns the latest short, intermediate and long-term high, then low, each with its bar's open time,
+// then the events of this bar: 1 ST high, 2 ST low, 4 IT high, 8 IT low, 16 LT high, 32 LT low.
+// Nothing is offset here. Each caller applies its own offset, so a swing is used only once it is known.
+f_swings() =>
+    float h1 = high[1]
+    float h2 = high[2]
+    float l1 = low[1]
+    float l2 = low[2]
+    int t1 = time[1]
+    var float sAH = na
+    var float sBH = na
+    var int sBHt = na
+    var float iAH = na
+    var float iBH = na
+    var int iBHt = na
+    var float lBH = na
+    var int lBHt = na
+    var float bH = na
+    var float sAL = na
+    var float sBL = na
+    var int sBLt = na
+    var float iAL = na
+    var float iBL = na
+    var int iBLt = na
+    var float lBL = na
+    var int lBLt = na
+    var float bL = na
+    int ev = 0
+    if not na(h2) and h1 != h2
+        bH := h2
+    if h1 > high and not na(bH) and h1 > bH
+        if not na(sAH) and sBH > sAH and sBH > h1
+            if not na(iAH) and iBH > iAH and iBH > sBH
+                lBH := iBH
+                lBHt := iBHt
+                ev += 16
+            iAH := iBH
+            iBH := sBH
+            iBHt := sBHt
+            ev += 4
+        sAH := sBH
+        sBH := h1
+        sBHt := t1
+        ev += 1
+    if not na(l2) and l1 != l2
+        bL := l2
+    if l1 < low and not na(bL) and l1 < bL
+        if not na(sAL) and sBL < sAL and sBL < l1
+            if not na(iAL) and iBL < iAL and iBL < sBL
+                lBL := iBL
+                lBLt := iBLt
+                ev += 32
+            iAL := iBL
+            iBL := sBL
+            iBLt := sBLt
+            ev += 8
+        sAL := sBL
+        sBL := l1
+        sBLt := t1
+        ev += 2
+    [sBH, sBHt, iBH, iBHt, lBH, lBHt, sBL, sBLt, iBL, iBLt, lBL, lBLt, ev]
+
+// The chart timeframe's swing hierarchy: the one global call, as in the engine.
+[swStH, swStHAt, swItH, swItHAt, swLtH, swLtHAt, swStL, swStLAt, swItL, swItLAt, swLtL, swLtLAt, swEv] = f_swings()
+
+// ─── V4 structure marks. Display only, chart timeframe only (v6.7.0, C-56).
+// One label per event of the chart timeframe's swing hierarchy, made on confirmed bars only, at the
+// swing's own bar and price: "·" short term, "△" / "▽" intermediate term, "▲" / "▼" long term. Every
+// mark is in ink: structure is neutral, the accents stay reserved for bias. The section reads the
+// tuple of the global f_swings() call and nothing else from research. Nothing below changes a swing.
+var array<label> structST = array.new<label>()
+var array<label> structIT = array.new<label>()
+var array<label> structLT = array.new<label>()
+// Tooltip: the tier and side with the price, the swing's bar, and the close of the bar it became known on.
+f_structMark(array<label> pool, int keep, string tier, bool isHigh, float price, int at, string glyph, int fade) =>
+    string tip = tier + (isHigh ? " high " : " low ") + f_modPx(price) + "\n" +
+         "bar " + str.format_time(at, "yyyy-MM-dd HH:mm", tzNY) + " NY\n" +
+         "known " + str.format_time(time_close, "yyyy-MM-dd HH:mm", tzNY) + " NY"
+    pool.push(label.new(at, price, glyph, xloc = xloc.bar_time, yloc = yloc.price, style = isHigh ? label.style_label_down : label.style_label_up,
+         color = color.new(ink, 100), textcolor = color.new(ink, fade), size = size.tiny, tooltip = tip))
+    pool.cap(keep)
+if barstate.isconfirmed
+    if showStructST
+        if f_mmBit(swEv, 1)
+            f_structMark(structST, 200, "Short-term", true, swStH, swStHAt, "·", 50)
+        if f_mmBit(swEv, 2)
+            f_structMark(structST, 200, "Short-term", false, swStL, swStLAt, "·", 50)
+    if showStructIT
+        if f_mmBit(swEv, 4)
+            f_structMark(structIT, 80, "Intermediate-term", true, swItH, swItHAt, "△", 20)
+        if f_mmBit(swEv, 8)
+            f_structMark(structIT, 80, "Intermediate-term", false, swItL, swItLAt, "▽", 20)
+    if showStructLT
+        if f_mmBit(swEv, 16)
+            f_structMark(structLT, 40, "Long-term", true, swLtH, swLtHAt, "▲", 0)
+        if f_mmBit(swEv, 32)
+            f_structMark(structLT, 40, "Long-term", false, swLtL, swLtLAt, "▼", 0)

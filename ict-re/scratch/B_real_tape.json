@@ -1,0 +1,181 @@
+{
+ "all_checks": true,
+ "bars": 57600,
+ "file": ".cache/B/eurusd_h1/EURUSDh1.csv",
+ "first": "2012-11-16 00:00:00",
+ "known_after": true,
+ "label": "EURUSD H1",
+ "last": "2022-03-04 23:00:00",
+ "name": "EURUSD H1",
+ "ours": {
+  "IT": 6729,
+  "LT": 1732,
+  "ST": 26285
+ },
+ "ours_equals_definition": true,
+ "ours_equals_strict": false,
+ "point": 1e-05,
+ "sha256": "1b29ca23bdc7b2645ae48a0ccb06108263b69e586bdc7d0ba40e66d1e5966eb9",
+ "strict": {
+  "IT": 6654,
+  "LT": 1710,
+  "ST": 25955
+ },
+ "strict_equals_its_definition": true,
+ "strict_port_equals_strict": true,
+ "subset": true,
+ "tick_pips": 0.1,
+ "tie_kinds": {
+  "H": {
+   "adjacent": 601,
+   "handed_over": 18
+  },
+  "L": {
+   "adjacent": 557,
+   "handed_over": 28
+  }
+ },
+ "tie_windows": {
+  "H": 1456,
+  "L": 1372
+ },
+ "url": "https://raw.githubusercontent.com/ejtraderLabs/historical-data/main/EURUSD/EURUSDh1.csv",
+ "variants": {
+  "newest": {
+   "budget500_changes": 0,
+   "equal": false,
+   "labels_created": 85355,
+   "labels_per_bar": 1.4818576388888889,
+   "ours_only": {
+    "IT": 7,
+    "LT": 1,
+    "ST": 0
+   },
+   "port_without_price_guard_equals_hybrid": true,
+   "price_guard_adds": {
+    "IT": 0,
+    "LT": 2,
+    "ST": 0
+   },
+   "price_guard_refusals": {
+    "IT": 8,
+    "LT": 1
+   },
+   "price_guard_removes": {
+    "IT": 8,
+    "LT": 1,
+    "ST": 0
+   },
+   "ref": {
+    "IT": 6787,
+    "LT": 1755,
+    "ST": 26564
+   },
+   "ref_only": {
+    "IT": 65,
+    "LT": 24,
+    "ST": 279
+   },
+   "same_swing_other_known_bar": 123,
+   "st_differences_explained": true,
+   "st_ours_only_kinds": {
+    "edge": 0,
+    "other": 0,
+    "plateau": 0,
+    "step": 0
+   },
+   "st_ref_only_kinds": {
+    "edge": 0,
+    "other": 0,
+    "plateau": 0,
+    "step": 279
+   },
+   "tie_rule_adds": {
+    "IT": 66,
+    "LT": 22,
+    "ST": 279
+   },
+   "tie_rule_removes": {
+    "IT": 0,
+    "LT": 0,
+    "ST": 0
+   }
+  },
+  "oldest": {
+   "budget500_changes": 0,
+   "equal": false,
+   "labels_created": 85525,
+   "labels_per_bar": 1.4848090277777777,
+   "ours_only": {
+    "IT": 83,
+    "LT": 21,
+    "ST": 330
+   },
+   "port_without_price_guard_equals_hybrid": true,
+   "price_guard_adds": {
+    "IT": 0,
+    "LT": 2,
+    "ST": 0
+   },
+   "price_guard_refusals": {
+    "IT": 7,
+    "LT": 1
+   },
+   "price_guard_removes": {
+    "IT": 7,
+    "LT": 1,
+    "ST": 0
+   },
+   "ref": {
+    "IT": 6790,
+    "LT": 1754,
+    "ST": 26537
+   },
+   "ref_only": {
+    "IT": 144,
+    "LT": 43,
+    "ST": 582
+   },
+   "same_swing_other_known_bar": 182,
+   "st_differences_explained": true,
+   "st_ours_only_kinds": {
+    "edge": 0,
+    "other": 0,
+    "plateau": 330,
+    "step": 0
+   },
+   "st_ref_only_kinds": {
+    "edge": 0,
+    "other": 0,
+    "plateau": 330,
+    "step": 252
+   },
+   "tie_rule_adds": {
+    "IT": 144,
+    "LT": 41,
+    "ST": 582
+   },
+   "tie_rule_removes": {
+    "IT": 76,
+    "LT": 20,
+    "ST": 330
+   }
+  }
+ },
+ "vs_strict": {
+  "ours_only": {
+   "IT": 116,
+   "LT": 36,
+   "ST": 330
+  },
+  "strict_only": {
+   "IT": 41,
+   "LT": 14,
+   "ST": 0
+  }
+ },
+ "wiring": {
+  "latest_is_last_known": true,
+  "swing_bar_is_the_bar_before": true
+ }
+}

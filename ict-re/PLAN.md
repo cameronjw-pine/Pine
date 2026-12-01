@@ -7,7 +7,8 @@ the agent briefs. A new session or agent reads these two files and nothing else.
 
 ## 0. Ground facts
 
-- **Baseline.** `ict-re/baseline/ICT_Range_Engine_v6.6.3.pine`, 3,449 lines, sha256
+- **Baseline.** `ict-re/baseline/ICT_Range_Engine_v6.6.3.pine`, 3,450 lines (CRLF, no final
+  line break), sha256
   `16a4d20731db38c5354428785ccb6d29f1b1151da5ef33fa95a9e3dcbc9c22c9`. Frozen: never edited.
   Cameron runs the v6.6 series on TradingView, so the baseline is treated as known to compile.
   Its header carries the change ledger C-01 … C-55 and the graded threshold tables. That header
@@ -414,5 +415,6 @@ breaks the rules or the eye, change, render again. Log each round in
 
 ### Audit R1 and brief A
 
-R1 (a fresh agent audits the v6.7.0 diff against §2) is written when B reports. Brief A (the
-v7.0.0 rebuild) is written when v6.7.0 is accepted.
+R1 (a fresh agent audits the v6.7.0 diff against §2) was not run: the mind read the 191-line
+diff itself, to save budget (LEDGER, Agreed). Brief A (the v7.0.0 rebuild) is written when
+v6.7.x is accepted. The gate's parser stage is required for any build handed to Cameron.

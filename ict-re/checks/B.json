@@ -1,0 +1,2318 @@
+{
+ "twin_equals_reference_on_tie_free_tapes": true,
+ "it_subset_of_st_and_lt_subset_of_it": true,
+ "known_at_is_after_the_swing_bar": true,
+ "ties_report_written": true,
+ "no_modShoulder_left": true,
+ "no_ta_pivot_calls_left": true,
+ "lines_250_1231_identical_to_baseline": true,
+ "no_outside_assignment_to_day_engine_vars": true,
+ "inputs_first_128_same_order_one_replaced": true,
+ "inputs_total_131": true,
+ "plot_family_is_baseline_plus_one_appended": true,
+ "plot_family_total_58": true,
+ "request_security_calls_12": true,
+ "f_swings_identical_in_engine_and_probe": true,
+ "marks_section_identical_in_engine_and_probe": true,
+ "blockStep_sideStep_profileStep_unchanged": true,
+ "xray_code_unchanged": true,
+ "alert_texts_and_schemas_unchanged": true,
+ "header_has_v670_line_attribution_and_table": true,
+ "tuple_arity_matches_at_every_f_mmPacket_site": true,
+ "ours_equals_plateau_definition": true,
+ "ours_equals_strict_on_tie_free_tapes": true,
+ "_summary": {
+  "brief": "B",
+  "true": 22,
+  "total": 22,
+  "false": [],
+  "extra_true": 27,
+  "extra_total": 27,
+  "extra_false": [],
+  "seconds": 2.3
+ },
+ "_extra": {
+  "twin_fine_tapes_tie_free_in_every_three_bar_window": true,
+  "twin_the_equal_neighbour_rule_changes_marks_on_every_tied_tape": true,
+  "twin_every_strict_short_term_swing_is_also_ours_on_every_tape": true,
+  "twin_strict_variant_equals_its_own_definition_on_every_tape": true,
+  "twin_a_new_short_term_swing_sits_on_the_bar_before_on_every_tape": true,
+  "twin_each_returned_value_is_the_last_swing_known_by_that_bar_on_every_tape": true,
+  "twin_port_with_strict_ties_and_bar_guard_equals_the_strict_variant_on_every_tape": true,
+  "twin_port_without_price_guard_equals_ours_with_builtin_ties_on_every_tape": true,
+  "twin_every_short_term_difference_from_the_reference_is_a_flat_step_or_another_bar_of_one_plateau": true,
+  "twin_label_budget_500_changes_no_mark_on_these_tapes": true,
+  "mutating_calls_on_day_engine_objects_same_as_baseline": true,
+  "new_code_declares_no_day_engine_function_or_type": true,
+  "appended_inputs_are_the_three_marks_inputs_after_profileBlocks": true,
+  "titles_read_v670_and_label_budget_500": true,
+  "other_tuple_arities_match": true,
+  "diff_touches_only_the_planned_sites": true,
+  "files_are_crlf_without_tabs_or_trailing_blanks": true,
+  "new_lines_follow_the_indentation_grammar_and_every_statement_balances": true,
+  "every_built_in_of_the_new_lines_occurs_in_baseline_or_reference": true,
+  "every_name_the_new_lines_read_is_declared_above_them": true,
+  "spec_fixed_points": true,
+  "marks_and_f_swings_obey_j3": true,
+  "pine_text_of_f_swings_run_bar_by_bar_equals_the_twin_on_every_tape": true,
+  "every_caller_names_the_slots_as_f_swings_returns_them": true,
+  "marks_pair_each_event_bit_with_its_pool_cap_name_side_slots_glyph_and_ink": true,
+  "probe_is_the_two_texts_plus_their_declarations": true,
+  "three_shots_present_at_1600x900": true
+ },
+ "_details": {
+  "twin": {
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "bars_per_tape": 5000,
+   "fine_tick_pips": 1e-08,
+   "coarse_tick_pips": 1.0,
+   "tapes": [
+    {
+     "name": "seed 1 fine",
+     "bars": 5000,
+     "tick_pips": 1e-08,
+     "tie_windows": {
+      "H": 0,
+      "L": 0
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 0,
+       "handed_over": 0
+      },
+      "L": {
+       "adjacent": 0,
+       "handed_over": 0
+      }
+     },
+     "ours": {
+      "ST": 2212,
+      "IT": 570,
+      "LT": 152
+     },
+     "strict": {
+      "ST": 2212,
+      "IT": 570,
+      "LT": 152
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": true,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": true,
+       "ref": {
+        "ST": 2212,
+        "IT": 570,
+        "LT": 152
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7394,
+       "labels_per_bar": 1.4788,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": true,
+       "ref": {
+        "ST": 2212,
+        "IT": 570,
+        "LT": 152
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7394,
+       "labels_per_bar": 1.4788,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 2 fine",
+     "bars": 5000,
+     "tick_pips": 1e-08,
+     "tie_windows": {
+      "H": 0,
+      "L": 0
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 0,
+       "handed_over": 0
+      },
+      "L": {
+       "adjacent": 0,
+       "handed_over": 0
+      }
+     },
+     "ours": {
+      "ST": 2161,
+      "IT": 545,
+      "LT": 130
+     },
+     "strict": {
+      "ST": 2161,
+      "IT": 545,
+      "LT": 130
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": true,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": true,
+       "ref": {
+        "ST": 2161,
+        "IT": 545,
+        "LT": 130
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7073,
+       "labels_per_bar": 1.4146,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": true,
+       "ref": {
+        "ST": 2161,
+        "IT": 545,
+        "LT": 130
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7073,
+       "labels_per_bar": 1.4146,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 3 fine",
+     "bars": 5000,
+     "tick_pips": 1e-08,
+     "tie_windows": {
+      "H": 0,
+      "L": 0
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 0,
+       "handed_over": 0
+      },
+      "L": {
+       "adjacent": 0,
+       "handed_over": 0
+      }
+     },
+     "ours": {
+      "ST": 2170,
+      "IT": 512,
+      "LT": 103
+     },
+     "strict": {
+      "ST": 2170,
+      "IT": 512,
+      "LT": 103
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": true,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": true,
+       "ref": {
+        "ST": 2170,
+        "IT": 512,
+        "LT": 103
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6441,
+       "labels_per_bar": 1.2882,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": true,
+       "ref": {
+        "ST": 2170,
+        "IT": 512,
+        "LT": 103
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6441,
+       "labels_per_bar": 1.2882,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 4 fine",
+     "bars": 5000,
+     "tick_pips": 1e-08,
+     "tie_windows": {
+      "H": 0,
+      "L": 0
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 0,
+       "handed_over": 0
+      },
+      "L": {
+       "adjacent": 0,
+       "handed_over": 0
+      }
+     },
+     "ours": {
+      "ST": 2148,
+      "IT": 526,
+      "LT": 126
+     },
+     "strict": {
+      "ST": 2148,
+      "IT": 526,
+      "LT": 126
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": true,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": true,
+       "ref": {
+        "ST": 2148,
+        "IT": 526,
+        "LT": 126
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7075,
+       "labels_per_bar": 1.415,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": true,
+       "ref": {
+        "ST": 2148,
+        "IT": 526,
+        "LT": 126
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7075,
+       "labels_per_bar": 1.415,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 5 fine",
+     "bars": 5000,
+     "tick_pips": 1e-08,
+     "tie_windows": {
+      "H": 0,
+      "L": 0
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 0,
+       "handed_over": 0
+      },
+      "L": {
+       "adjacent": 0,
+       "handed_over": 0
+      }
+     },
+     "ours": {
+      "ST": 2143,
+      "IT": 519,
+      "LT": 121
+     },
+     "strict": {
+      "ST": 2143,
+      "IT": 519,
+      "LT": 121
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": true,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 0,
+       "LT": 0
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": true,
+       "ref": {
+        "ST": 2143,
+        "IT": 519,
+        "LT": 121
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6987,
+       "labels_per_bar": 1.3974,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": true,
+       "ref": {
+        "ST": 2143,
+        "IT": 519,
+        "LT": 121
+       },
+       "ref_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 0,
+       "st_ref_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 0,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6987,
+       "labels_per_bar": 1.3974,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 1 coarse",
+     "bars": 5000,
+     "tick_pips": 1.0,
+     "tie_windows": {
+      "H": 737,
+      "L": 745
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 298,
+       "handed_over": 26
+      },
+      "L": {
+       "adjacent": 290,
+       "handed_over": 24
+      }
+     },
+     "ours": {
+      "ST": 2058,
+      "IT": 494,
+      "LT": 124
+     },
+     "strict": {
+      "ST": 1898,
+      "IT": 459,
+      "LT": 110
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": false,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 160,
+       "IT": 62,
+       "LT": 23
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 27,
+       "LT": 9
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": false,
+       "ref": {
+        "ST": 2187,
+        "IT": 513,
+        "LT": 132
+       },
+       "ref_only": {
+        "ST": 129,
+        "IT": 30,
+        "LT": 10
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 11,
+        "LT": 2
+       },
+       "same_swing_other_known_bar": 62,
+       "st_ref_only_kinds": {
+        "step": 129,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 129,
+        "IT": 30,
+        "LT": 8
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 2
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 11,
+        "LT": 2
+       },
+       "price_guard_refusals": {
+        "IT": 11,
+        "LT": 2
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7409,
+       "labels_per_bar": 1.4818,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": false,
+       "ref": {
+        "ST": 2204,
+        "IT": 519,
+        "LT": 131
+       },
+       "ref_only": {
+        "ST": 306,
+        "IT": 80,
+        "LT": 22
+       },
+       "ours_only": {
+        "ST": 160,
+        "IT": 55,
+        "LT": 15
+       },
+       "same_swing_other_known_bar": 59,
+       "st_ref_only_kinds": {
+        "step": 146,
+        "plateau": 160,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 160,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 306,
+        "IT": 81,
+        "LT": 21
+       },
+       "tie_rule_removes": {
+        "ST": 160,
+        "IT": 46,
+        "LT": 12
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 1
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 10,
+        "LT": 3
+       },
+       "price_guard_refusals": {
+        "IT": 10,
+        "LT": 3
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 7137,
+       "labels_per_bar": 1.4274,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 2 coarse",
+     "bars": 5000,
+     "tick_pips": 1.0,
+     "tie_windows": {
+      "H": 848,
+      "L": 826
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 352,
+       "handed_over": 31
+      },
+      "L": {
+       "adjacent": 338,
+       "handed_over": 26
+      }
+     },
+     "ours": {
+      "ST": 2012,
+      "IT": 475,
+      "LT": 99
+     },
+     "strict": {
+      "ST": 1814,
+      "IT": 431,
+      "LT": 88
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": false,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 198,
+       "IT": 69,
+       "LT": 19
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 25,
+       "LT": 8
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": false,
+       "ref": {
+        "ST": 2168,
+        "IT": 490,
+        "LT": 110
+       },
+       "ref_only": {
+        "ST": 156,
+        "IT": 31,
+        "LT": 11
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 16,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 66,
+       "st_ref_only_kinds": {
+        "step": 155,
+        "plateau": 0,
+        "edge": 1,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 156,
+        "IT": 31,
+        "LT": 7
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 4
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 16,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 16,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6828,
+       "labels_per_bar": 1.3656,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": false,
+       "ref": {
+        "ST": 2158,
+        "IT": 487,
+        "LT": 112
+       },
+       "ref_only": {
+        "ST": 344,
+        "IT": 79,
+        "LT": 23
+       },
+       "ours_only": {
+        "ST": 198,
+        "IT": 67,
+        "LT": 10
+       },
+       "same_swing_other_known_bar": 65,
+       "st_ref_only_kinds": {
+        "step": 146,
+        "plateau": 198,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 198,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 344,
+        "IT": 83,
+        "LT": 17
+       },
+       "tie_rule_removes": {
+        "ST": 198,
+        "IT": 53,
+        "LT": 10
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 6
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 18,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 18,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6924,
+       "labels_per_bar": 1.3848,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 3 coarse",
+     "bars": 5000,
+     "tick_pips": 1.0,
+     "tie_windows": {
+      "H": 826,
+      "L": 771
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 344,
+       "handed_over": 30
+      },
+      "L": {
+       "adjacent": 300,
+       "handed_over": 24
+      }
+     },
+     "ours": {
+      "ST": 2022,
+      "IT": 439,
+      "LT": 86
+     },
+     "strict": {
+      "ST": 1841,
+      "IT": 415,
+      "LT": 83
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": false,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 181,
+       "IT": 54,
+       "LT": 16
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 30,
+       "LT": 13
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": false,
+       "ref": {
+        "ST": 2150,
+        "IT": 461,
+        "LT": 91
+       },
+       "ref_only": {
+        "ST": 128,
+        "IT": 29,
+        "LT": 5
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 7,
+        "LT": 0
+       },
+       "same_swing_other_known_bar": 34,
+       "st_ref_only_kinds": {
+        "step": 127,
+        "plateau": 0,
+        "edge": 1,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 128,
+        "IT": 31,
+        "LT": 3
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 2
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 9,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 9,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6137,
+       "labels_per_bar": 1.2274,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": false,
+       "ref": {
+        "ST": 2184,
+        "IT": 461,
+        "LT": 93
+       },
+       "ref_only": {
+        "ST": 343,
+        "IT": 71,
+        "LT": 19
+       },
+       "ours_only": {
+        "ST": 181,
+        "IT": 49,
+        "LT": 12
+       },
+       "same_swing_other_known_bar": 35,
+       "st_ref_only_kinds": {
+        "step": 162,
+        "plateau": 181,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 181,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 343,
+        "IT": 74,
+        "LT": 16
+       },
+       "tie_rule_removes": {
+        "ST": 181,
+        "IT": 44,
+        "LT": 12
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 3
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 8,
+        "LT": 0
+       },
+       "price_guard_refusals": {
+        "IT": 8,
+        "LT": 0
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6284,
+       "labels_per_bar": 1.2568,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 4 coarse",
+     "bars": 5000,
+     "tick_pips": 1.0,
+     "tie_windows": {
+      "H": 822,
+      "L": 818
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 332,
+       "handed_over": 31
+      },
+      "L": {
+       "adjacent": 341,
+       "handed_over": 29
+      }
+     },
+     "ours": {
+      "ST": 1988,
+      "IT": 449,
+      "LT": 107
+     },
+     "strict": {
+      "ST": 1798,
+      "IT": 417,
+      "LT": 99
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": false,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 190,
+       "IT": 66,
+       "LT": 21
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 34,
+       "LT": 13
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": false,
+       "ref": {
+        "ST": 2134,
+        "IT": 470,
+        "LT": 109
+       },
+       "ref_only": {
+        "ST": 146,
+        "IT": 27,
+        "LT": 4
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 6,
+        "LT": 2
+       },
+       "same_swing_other_known_bar": 75,
+       "st_ref_only_kinds": {
+        "step": 146,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 146,
+        "IT": 27,
+        "LT": 3
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 1
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 6,
+        "LT": 2
+       },
+       "price_guard_refusals": {
+        "IT": 6,
+        "LT": 2
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6825,
+       "labels_per_bar": 1.365,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": false,
+       "ref": {
+        "ST": 2142,
+        "IT": 488,
+        "LT": 116
+       },
+       "ref_only": {
+        "ST": 344,
+        "IT": 92,
+        "LT": 26
+       },
+       "ours_only": {
+        "ST": 190,
+        "IT": 53,
+        "LT": 17
+       },
+       "same_swing_other_known_bar": 76,
+       "st_ref_only_kinds": {
+        "step": 153,
+        "plateau": 190,
+        "edge": 1,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 190,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 344,
+        "IT": 93,
+        "LT": 24
+       },
+       "tie_rule_removes": {
+        "ST": 190,
+        "IT": 47,
+        "LT": 15
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 2
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 7,
+        "LT": 2
+       },
+       "price_guard_refusals": {
+        "IT": 7,
+        "LT": 2
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6991,
+       "labels_per_bar": 1.3982,
+       "budget500_changes": 0
+      }
+     }
+    },
+    {
+     "name": "seed 5 coarse",
+     "bars": 5000,
+     "tick_pips": 1.0,
+     "tie_windows": {
+      "H": 803,
+      "L": 817
+     },
+     "tie_kinds": {
+      "H": {
+       "adjacent": 334,
+       "handed_over": 22
+      },
+      "L": {
+       "adjacent": 345,
+       "handed_over": 25
+      }
+     },
+     "ours": {
+      "ST": 1979,
+      "IT": 433,
+      "LT": 99
+     },
+     "strict": {
+      "ST": 1813,
+      "IT": 401,
+      "LT": 97
+     },
+     "ours_equals_definition": true,
+     "wiring": {
+      "swing_bar_is_the_bar_before": true,
+      "latest_is_last_known": true
+     },
+     "subset": true,
+     "known_after": true,
+     "ours_equals_strict": false,
+     "strict_equals_its_definition": true,
+     "strict_port_equals_strict": true,
+     "vs_strict": {
+      "ours_only": {
+       "ST": 166,
+       "IT": 51,
+       "LT": 11
+      },
+      "strict_only": {
+       "ST": 0,
+       "IT": 19,
+       "LT": 9
+      }
+     },
+     "variants": {
+      "newest": {
+       "equal": false,
+       "ref": {
+        "ST": 2132,
+        "IT": 459,
+        "LT": 107
+       },
+       "ref_only": {
+        "ST": 153,
+        "IT": 35,
+        "LT": 10
+       },
+       "ours_only": {
+        "ST": 0,
+        "IT": 9,
+        "LT": 2
+       },
+       "same_swing_other_known_bar": 62,
+       "st_ref_only_kinds": {
+        "step": 152,
+        "plateau": 0,
+        "edge": 1,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 0,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 153,
+        "IT": 36,
+        "LT": 8
+       },
+       "tie_rule_removes": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 0
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 2
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 10,
+        "LT": 2
+       },
+       "price_guard_refusals": {
+        "IT": 10,
+        "LT": 2
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6687,
+       "labels_per_bar": 1.3374,
+       "budget500_changes": 0
+      },
+      "oldest": {
+       "equal": false,
+       "ref": {
+        "ST": 2138,
+        "IT": 459,
+        "LT": 104
+       },
+       "ref_only": {
+        "ST": 325,
+        "IT": 74,
+        "LT": 16
+       },
+       "ours_only": {
+        "ST": 166,
+        "IT": 48,
+        "LT": 11
+       },
+       "same_swing_other_known_bar": 69,
+       "st_ref_only_kinds": {
+        "step": 159,
+        "plateau": 166,
+        "edge": 0,
+        "other": 0
+       },
+       "st_ours_only_kinds": {
+        "step": 0,
+        "plateau": 166,
+        "edge": 0,
+        "other": 0
+       },
+       "st_differences_explained": true,
+       "tie_rule_adds": {
+        "ST": 325,
+        "IT": 76,
+        "LT": 14
+       },
+       "tie_rule_removes": {
+        "ST": 166,
+        "IT": 42,
+        "LT": 9
+       },
+       "price_guard_adds": {
+        "ST": 0,
+        "IT": 0,
+        "LT": 2
+       },
+       "price_guard_removes": {
+        "ST": 0,
+        "IT": 8,
+        "LT": 2
+       },
+       "price_guard_refusals": {
+        "IT": 8,
+        "LT": 2
+       },
+       "port_without_price_guard_equals_hybrid": true,
+       "labels_created": 6769,
+       "labels_per_bar": 1.3538,
+       "budget500_changes": 0
+      }
+     }
+    }
+   ]
+  },
+  "day_engine_region": {
+   "baseline_lines": [
+    250,
+    1231
+   ],
+   "engine_lines": [
+    259,
+    1240
+   ],
+   "bytes": 49202,
+   "sha256": "adecc72db62fd583ed6268c415b83ef57590dc42405cfe8e7afc32823b46ced0"
+  },
+  "day_engine_vars": {
+   "declared_in_region": 301,
+   "functions": 24,
+   "types": 3,
+   "outside_assignments_baseline": [],
+   "outside_assignments_engine": [],
+   "outside_mutating_calls_baseline": 0,
+   "outside_mutating_calls_engine": 0
+  },
+  "inputs": {
+   "baseline": 128,
+   "engine": 131,
+   "replaced": [
+    {
+     "position": 71,
+     "was": [
+      "modShoulder",
+      "int",
+      "Confirmed swing shoulder"
+     ],
+     "now": [
+      "structTier",
+      "string",
+      "Structure tier for levels and trend"
+     ]
+    }
+   ],
+   "appended": [
+    [
+     "showStructST",
+     "bool",
+     "Short-term swings"
+    ],
+    [
+     "showStructIT",
+     "bool",
+     "Intermediate-term swings"
+    ],
+    [
+     "showStructLT",
+     "bool",
+     "Long-term swings"
+    ]
+   ]
+  },
+  "plot_family": {
+   "baseline": 57,
+   "engine": 58,
+   "by_kind": {
+    "plotshape": 4,
+    "bgcolor": 1,
+    "plot": 44,
+    "alertcondition": 9
+   },
+   "appended": [
+    "plot",
+    "V4 swing events (chart)"
+   ]
+  },
+  "requests": {
+   "baseline": 12,
+   "engine": 12
+  },
+  "shared_texts": {
+   "f_swings": {
+    "engine_line": 1304,
+    "probe_line": 26,
+    "lines": 72,
+    "sha256": "a53bdeceb3a1660199725216b22147ef11494508a42e39199599ed7868344094"
+   },
+   "marks": {
+    "engine_line": 3388,
+    "probe_line": 102,
+    "lines": 32,
+    "sha256": "b7b057de5d86df84431eca2d0623cd346f5a6007aaee6ef82031cafee7b4acbb"
+   }
+  },
+  "xray": {
+   "lines_naming_xray_state": 107,
+   "section_lines": 176
+  },
+  "alerts": {
+   "alert_and_alertcondition_statements": 12,
+   "json_builders": [
+    "f_mmEvent",
+    "f_obJson",
+    "f_mmNum",
+    "f_mmJoin",
+    "f_mmBlock",
+    "f_obKind",
+    "f_mmId"
+   ],
+   "lines_with_a_schema_or_alert_tag": 11
+  },
+  "header": {
+   "v670_line_directly_above_v663_line": true,
+   "attribution_line_after_the_figure_snap_attribution": true,
+   "table_with_five_grade_lines": true,
+   "profile_row_corrected": true
+  },
+  "tuples": {
+   "f_mmPacket_returns": 21,
+   "f_mmPacket_sites": [
+    [
+     1900,
+     21
+    ],
+    [
+     1901,
+     21
+    ],
+    [
+     1903,
+     21
+    ],
+    [
+     1905,
+     21
+    ]
+   ],
+   "MMBar_new_args": [
+    19,
+    19,
+    19,
+    19
+   ],
+   "f_swings_returns": 13,
+   "f_swings_call_lines_engine": [
+    1384,
+    1480,
+    1556,
+    1888
+   ]
+  },
+  "diff": {
+   "hunks": [
+    {
+     "baseline": [
+      3,
+      3
+     ],
+     "engine": [
+      3,
+      3
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      8,
+      7
+     ],
+     "engine": [
+      8,
+      8
+     ],
+     "kind": "insert"
+    },
+    {
+     "baseline": [
+      9,
+      8
+     ],
+     "engine": [
+      10,
+      10
+     ],
+     "kind": "insert"
+    },
+    {
+     "baseline": [
+      109,
+      109
+     ],
+     "engine": [
+      111,
+      111
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      124,
+      123
+     ],
+     "engine": [
+      126,
+      132
+     ],
+     "kind": "insert"
+    },
+    {
+     "baseline": [
+      246,
+      246
+     ],
+     "engine": [
+      255,
+      255
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      248,
+      248
+     ],
+     "engine": [
+      257,
+      257
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1240,
+      1240
+     ],
+     "engine": [
+      1249,
+      1250
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1294,
+      1293
+     ],
+     "engine": [
+      1304,
+      1380
+     ],
+     "kind": "insert"
+    },
+    {
+     "baseline": [
+      1297,
+      1300
+     ],
+     "engine": [
+      1384,
+      1386
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1392,
+      1397
+     ],
+     "engine": [
+      1478,
+      1486
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1467,
+      1471
+     ],
+     "engine": [
+      1556,
+      1561
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1528,
+      1528
+     ],
+     "engine": [
+      1618,
+      1618
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1641,
+      1641
+     ],
+     "engine": [
+      1731,
+      1731
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1685,
+      1684
+     ],
+     "engine": [
+      1775,
+      1778
+     ],
+     "kind": "insert"
+    },
+    {
+     "baseline": [
+      1794,
+      1799
+     ],
+     "engine": [
+      1888,
+      1894
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1803,
+      1803
+     ],
+     "engine": [
+      1898,
+      1898
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1805,
+      1806
+     ],
+     "engine": [
+      1900,
+      1901
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1808,
+      1808
+     ],
+     "engine": [
+      1903,
+      1903
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      1810,
+      1810
+     ],
+     "engine": [
+      1905,
+      1905
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      2194,
+      2194
+     ],
+     "engine": [
+      2289,
+      2289
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      3293,
+      3292
+     ],
+     "engine": [
+      3388,
+      3420
+     ],
+     "kind": "insert"
+    },
+    {
+     "baseline": [
+      3335,
+      3335
+     ],
+     "engine": [
+      3463,
+      3463
+     ],
+     "kind": "replace"
+    },
+    {
+     "baseline": [
+      3451,
+      3450
+     ],
+     "engine": [
+      3579,
+      3579
+     ],
+     "kind": "insert"
+    }
+   ],
+   "unplanned": [],
+   "baseline_lines": 3450,
+   "engine_lines": 3579,
+   "engine_sha256": "a4c78ac85a0939dd880174fdc773ca5aea84fb1c977252f1d1c9bdf1963ff473",
+   "probe_sha256": "f00591c8adec9046c6564d8ed9cfbca6dce731120dfbb992d3b168317009ea86",
+   "probe_lines": 133
+  },
+  "j8": {
+   "built_ins_used_by_new_lines": {
+    "and": "baseline:370",
+    "array": "baseline:433",
+    "array.from": "baseline:2194",
+    "array.new": "baseline:443",
+    "barmerge.lookahead_on": "baseline:494",
+    "barstate.isconfirmed": "baseline:375",
+    "bool": "baseline:349",
+    "close": "baseline:759",
+    "color": "baseline:328",
+    "color.new": "baseline:328",
+    "false": "baseline:259",
+    "float": "baseline:356",
+    "high": "baseline:393",
+    "if": "baseline:375",
+    "indicator": "baseline:246",
+    "input.bool": "baseline:259",
+    "input.string": "baseline:264",
+    "int": "baseline:350",
+    "label": "baseline:439",
+    "label.new": "baseline:822",
+    "label.style_label_down": "reference:49",
+    "label.style_label_up": "reference:56",
+    "low": "baseline:394",
+    "math.floor": "baseline:505",
+    "max_labels_count": "baseline:248",
+    "na": "baseline:356",
+    "not": "baseline:376",
+    "open": "baseline:582",
+    "plot": "baseline:1206",
+    "request.security": "baseline:494",
+    "size.small": "baseline:3335",
+    "size.tiny": "baseline:823",
+    "str.format_time": "baseline:1351",
+    "string": "baseline:349",
+    "syminfo.tickerid": "baseline:494",
+    "text.align_left": "baseline:3302",
+    "time": "baseline:365",
+    "time_close": "baseline:403",
+    "tooltip": "baseline:252",
+    "true": "baseline:247",
+    "var": "baseline:443",
+    "xloc.bar_time": "baseline:618",
+    "yloc.price": "baseline:2831"
+   },
+   "not_found": [],
+   "from_reference_only": [
+    "label.style_label_down",
+    "label.style_label_up"
+   ]
+  },
+  "declared_before_use_problems": [],
+  "pine_text_run": "18 var scalars; 10 tapes, 5000 bars each",
+  "probe": {
+   "lines_not_in_engine": [],
+   "statements": 96
+  },
+  "shots": {
+   "B_01_twin_marks.png": [
+    1600,
+    900
+   ],
+   "B_02_ours_vs_reference_ties.png": [
+    1600,
+    900
+   ],
+   "B_03_tier_levels.png": [
+    1600,
+    900
+   ]
+  },
+  "size": {
+   "baseline_bytes": 198518,
+   "engine_bytes": 207042,
+   "rough_tokens_baseline": 34191,
+   "rough_tokens_engine": 35007,
+   "growth_percent": 2.39
+  }
+ },
+ "_downloads": [
+  {
+   "url": "https://raw.githubusercontent.com/ejtraderLabs/historical-data/main/EURUSD/EURUSDh1.csv",
+   "sha256": "1b29ca23bdc7b2645ae48a0ccb06108263b69e586bdc7d0ba40e66d1e5966eb9",
+   "file": "ict-re/.cache/B/eurusd_h1/EURUSDh1.csv",
+   "used_for": "optional real tape in scratch/B_ties.md, read under python3 -I",
+   "bars": 57600,
+   "all_twin_checks_hold_on_it": true
+  }
+ ]
+}
