@@ -270,6 +270,50 @@ come from the tokens.
 
 **Structure marks.** As §2.6.
 
+### 4.1 D-1 after the twin (2026-12-01, five rounds, shots `C_01` to `C_07`)
+
+Accepted as drawn: the rail (one column, every tagged line ending on its edge, tags sorted by
+price, close tags merged), rail text at label `size.normal`, core rows in the bias colour and
+module rows in ink, rungs dashed until touched and solid after, the Judas marker under its bar
+with the structure mark nearest the wick, no Judas background column, the compact six-row
+panel, the light theme.
+
+Decided by the mind, on the agent's questions and its own eye:
+
+1. **The 0.618 pair carries no rail tag.** With EQ it always falls inside one tag height, so
+   the row "EQ · 0.618 ▲ · 0.618 ▼" would be permanent. The pair keeps its own colour input
+   (dotted, faint step): the colour is the label. EQ keeps its tag. "Show prices" still tags
+   all three.
+2. **Unreached rungs stay in the bias colour** (soft step, dashed), not ink, so the ladder
+   reads as one object.
+3. **×n** appears only on a row with a single member and counts its returns in its present
+   state, as C-49 and C-53 have it. The §4 example that shows ×2 on a merged row is wrong.
+4. **A merged row lists its members by volume**, core first, not by price.
+5. **Glyph grammar.** Structure marks point away from the candle (△ ▲ above a high, ▽ ▼ below
+   a low), in ink. Signals point into the candle, in the bias colour (the Judas triangle).
+   Block returns on bars become a bullet in the side colour at the soft step, keeping their
+   tooltip; they no longer use triangles.
+6. **A row leaves the rail when its fact expires.** London references run to the rail until
+   14:00 New York and then retire, line and tag.
+7. **Unit wash** covers the source window only (for the Float, 16:00 to 00:00); the edges run
+   on as lines.
+8. **Structure marks in five steps:** short term soft (60), intermediate body (35), long term
+   emphasis (0). v6.7.0 draws 50 / 20 / 0 until the display is ported.
+9. **Panel.** Position stays an input; its default moves to bottom left when the rail ships,
+   because both right-hand corners sit on the rail and top left is TradingView's legend. A
+   third size, Mini (two rows: bias and phase; position and draw), is added for narrow panes.
+   Pine cannot see the pane's width, so the user chooses.
+10. **Volume 9 references** join the rail as module rows. Not drawn in the twin.
+
+Needs a stand-in in Pine, which has no pixels: "closer than one tag height" becomes a fraction
+of the unit or of the mean tier range, as the block clusters do today; no row can be
+truncated, so the merge rule must keep rows short. The rail needs free bars to the right of
+the last bar; the script cannot make them.
+
+Not judged: anything on TradingView. Font metrics, label padding and dash lengths in the twin
+are approximations (grade B). The "before" frame is a reconstruction from the baseline's
+drawing code, not a chart.
+
 ## 5. What proves what
 
 | Claim | Proof | Where |

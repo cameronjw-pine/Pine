@@ -12,8 +12,9 @@ Authority for decisions and briefs: `ict-re/PLAN.md`.
   of two equal bars. The reference shows only about its latest 340–400 bars of marks.
 - **`FP core` equal between the two `_fp` builds on one chart with the same settings**
   (Cameron). H-1. `FP modules` is expected to differ.
-- **Visual twin (brief C).** Round 1 reviewed by the mind
-  (`scratch/M_C_round1_review.md`); agent resumed alone 2026-12-01 for rounds 2 and on.
+- **Display language D-1.** Twin delivered (five rounds, `checks/C.json` 12/12); the mind's
+  rulings are PLAN §4.1. Owed: Cameron's eye on `shots/C_01`, `C_02`, `C_07`. No Pine is
+  written for it before v7.0.0.
 - **Texts to correct in the next engine build (v6.7.1)**, found after v6.7.0 was frozen:
   (a) the header row "Short-term swing" still says "strictly above (below) the bar before and
   the bar after" (the Ties row beside it is right); (b) the `profileBlocks` tooltip
@@ -86,6 +87,10 @@ Authority for decisions and briefs: `ict-re/PLAN.md`.
   27/27); the four gates (`checks/T.json` 21/21); the fingerprint pair in `tools/out/`
   (v6.6.3 `0bfbc8071c7973e7…`, v6.7.0 `0700277bf39d693d…`, identical 61-line block).
 
+- 2026-12-01 · this commit · **Visual twin** (`twin/`, shots `C_01` to `C_07`), real EURUSD
+  5-minute day of 2025-02-25; the tape stays in the git-ignored cache, `scene.json` holds
+  derived levels only.
+
 ## Findings (offline; exact as arithmetic, they say nothing about markets)
 
 - **The rule is the reference's rule.** On five tie-free tapes of 5,000 bars the twin equals
@@ -115,6 +120,8 @@ Authority for decisions and briefs: `ict-re/PLAN.md`.
   used earlier counted line breaks.
 
 ## Not verified
+
+- The twin's rendering against TradingView's: fonts, padding, dash lengths (grade B).
 
 - **That anything compiles.** No Pine compiler in the build environment.
 - Unconfirmed Pine points in v6.7.0 and the probe, each ordinary Pine in the mind's opinion

@@ -1,0 +1,1773 @@
+{
+ "meta": {
+  "what": "One scene for both display languages of the twin (brief C). 'day' is computed from the tape; 'modules' and the module rows of 'panel' are illustrative placements.",
+  "symbol": "EURUSD",
+  "timeframe": "5",
+  "timezone": "America/New_York",
+  "day": "2025-02-25",
+  "pip": 0.0001,
+  "mintick": 1e-05,
+  "tape": {
+   "file": "../.cache/C/tape_5m.csv",
+   "sha256": "1ed6fc12ea2365def42ca85f75acf7be3c0b28cbd4ddefc4f2f4a289a9449b31",
+   "bars": 288,
+   "from": "2025-02-24T15:00",
+   "last_bar": "2025-02-25T14:55",
+   "kind": "real",
+   "derived_from": "1-minute bid rows of the source, resampled to 5 minutes",
+   "committed": false,
+   "rebuild": "python3 -I ict-re/twin/build_scene.py  (needs the source file in ict-re/.cache/C/)"
+  },
+  "source": {
+   "repository": "https://github.com/asiertrades/HISDATA-EURUSD",
+   "commit": "7057b9fd5cc1797cb551b70929b93ffdd2945436",
+   "url": "https://raw.githubusercontent.com/asiertrades/HISDATA-EURUSD/7057b9fd5cc1797cb551b70929b93ffdd2945436/DAT_ASCII_EURUSD_M1_2025.csv",
+   "sha256": "d476f9b73a5210e5dd0a7a2f1b2e6da28fbc6ee9b124b05a04c892bd8731d984",
+   "bytes": 20092536,
+   "format": "YYYYMMDD HHMMSS;open;high;low;close;volume  (bid, one row per minute with a quote)",
+   "stamp_clock": "upstream documents EST without daylight saving; the file's weekend gaps show New York wall time on the EU calendar. The window lies where both agree."
+  },
+  "selection": "a specimen, not a sample: winter Tuesday or Wednesday, complete Float and day, the baseline's Judas test fires inside 02:00–04:00, the London low holds, the day trades two units above the Float high, unit 12–40 pips (scratch/C_find_day.py)",
+  "built_by": "twin/build_scene.py"
+ },
+ "camera": {
+  "note": "hand-set views, not facts: TradingView's auto-scale ignores drawing objects, and the right margin is the user's. The phone view leaves the panel's height free under the lowest rung.",
+  "desktop": {
+   "width": 1600,
+   "height": 900,
+   "scale_w": 64,
+   "from": "2025-02-24T15:00",
+   "right_margin_bars": 52,
+   "price_top": 1.0567,
+   "price_bottom": 1.043
+  },
+  "phone": {
+   "width": 390,
+   "height": 844,
+   "scale_w": 56,
+   "from": "2025-02-25T09:00",
+   "right_margin_bars": 47,
+   "price_top": 1.056,
+   "price_bottom": 1.04212
+  }
+ },
+ "day": {
+  "computed": true,
+  "inputs_changed_from_default": {
+   "Bias source": "Manual Bullish",
+   "Show live order blocks": true
+  },
+  "float": {
+   "start": "2025-02-24T16:00",
+   "end": "2025-02-25T00:00",
+   "high": 1.04771,
+   "low": 1.04596
+  },
+  "unit": {
+   "source": "Float",
+   "high": 1.04771,
+   "low": 1.04596,
+   "size": 0.00175,
+   "pips": 17.5,
+   "start": "2025-02-24T16:00",
+   "known_at": "2025-02-25T00:05",
+   "bound_at": "2025-02-25T00:05",
+   "t_end": "2025-02-26T00:05",
+   "partial": false
+  },
+  "bias": 1,
+  "objective": 3,
+  "active_objective": 3,
+  "rungs": [
+   {
+    "code": "+1",
+    "k": 1,
+    "side": "with",
+    "price": 1.04946,
+    "objective": false,
+    "beyond_objective": false,
+    "touched": true,
+    "v663": {
+     "line_transp": 45,
+     "style": "dotted",
+     "width": 1,
+     "tag_transp": 50
+    }
+   },
+   {
+    "code": "+2",
+    "k": 2,
+    "side": "with",
+    "price": 1.05121,
+    "objective": false,
+    "beyond_objective": false,
+    "touched": true,
+    "v663": {
+     "line_transp": 55,
+     "style": "dotted",
+     "width": 1,
+     "tag_transp": 50
+    }
+   },
+   {
+    "code": "+3",
+    "k": 3,
+    "side": "with",
+    "price": 1.05296,
+    "objective": true,
+    "beyond_objective": false,
+    "touched": false,
+    "v663": {
+     "line_transp": 15,
+     "style": "solid",
+     "width": 2,
+     "tag_transp": 15
+    }
+   },
+   {
+    "code": "+4",
+    "k": 4,
+    "side": "with",
+    "price": 1.05471,
+    "objective": false,
+    "beyond_objective": true,
+    "touched": false,
+    "v663": {
+     "line_transp": 75,
+     "style": "dashed",
+     "width": 1,
+     "tag_transp": 50
+    }
+   },
+   {
+    "code": "−1",
+    "k": -1,
+    "side": "against",
+    "price": 1.04421,
+    "objective": false,
+    "beyond_objective": false,
+    "touched": false,
+    "v663": {
+     "line_transp": 25,
+     "style": "dotted",
+     "width": 1,
+     "tag_transp": 35
+    }
+   }
+  ],
+  "eq": 1.04683,
+  "fib_up": 1.04704,
+  "fib_dn": 1.04663,
+  "midnight_open": {
+   "time": "2025-02-25T00:00",
+   "end": "2025-02-26T00:00",
+   "price": 1.04731
+  },
+  "seed": {
+   "start": "2025-02-25T00:00",
+   "end": "2025-02-26T00:00",
+   "high": 1.04749,
+   "low": 1.04722
+  },
+  "previous_seeds": [
+   {
+    "start": "2025-02-24T00:00",
+    "end": "2025-02-25T00:00",
+    "high": 1.05158,
+    "low": 1.05098
+   }
+  ],
+  "london": {
+   "from": "2025-02-25T05:00",
+   "to": "2025-02-25T14:00",
+   "low": 1.0456,
+   "high": 1.04799,
+   "protective": "low"
+  },
+  "adr5": 0.00661,
+  "adr5_pips": 66.1,
+  "adr5_days": [
+   "2025-02-18",
+   "2025-02-19",
+   "2025-02-20",
+   "2025-02-21",
+   "2025-02-24"
+  ],
+  "big_consec": 0,
+  "judas": {
+   "illustrative": true,
+   "basis": "the bar the ported rule fires on (1100–1128): first settled bar in 02:00–04:00 whose low is 15–30 % of ADR5 below the midnight open; ADR5 from this twin's own 17:00-to-17:00 daily bars",
+   "band_pips": [
+    9.9,
+    19.8
+   ],
+   "bar": "2025-02-25T03:00",
+   "low": 1.0456,
+   "drop_pips": 17.1
+  },
+  "sd_lockout": false,
+  "max_up": 2.4,
+  "max_dn": 0.2057,
+  "dev_pos": 1.96,
+  "target_raw": 1.05296,
+  "target_round": 1.0528,
+  "tol_abs": 0.00017,
+  "last_bar": "2025-02-25T14:55",
+  "last_close": 1.05104,
+  "day_high": 1.05191,
+  "day_low": 1.0456
+ },
+ "modules": {
+  "profile": {
+   "illustrative": true,
+   "basis": "placed by hand: the Sunday-evening hours 20:00–01:00 above the market stand in for the original consolidation (five H1 bars; the baseline asks for eight and would not box them). From there the stage rules of profileStep are walked on the real H1 bars: mapped level = the H4 old low known at departure, then extreme, proof, block and returns as they fall out.",
+   "tier": "H1",
+   "side": 1,
+   "stage": 3,
+   "status": "entry",
+   "origin": {
+    "start": "2025-02-23T20:00",
+    "id": "2025-02-24T01:00",
+    "high": 1.05282,
+    "low": 1.05021,
+    "height_pips": 26.1
+   },
+   "objective": 1.05282,
+   "dest": {
+    "price": 1.04492,
+    "kind": 22,
+    "text": "H4 old low",
+    "pivot_bar": "2025-02-21T09:00"
+   },
+   "extreme": {
+    "price": 1.04527,
+    "at": "2025-02-24T09:00"
+   },
+   "wall": 1.04753,
+   "proof_at": "2025-02-24T11:00",
+   "block": {
+    "level": 1.04695,
+    "open": 1.04668,
+    "low": 1.04527,
+    "at": "2025-02-24T09:00"
+   },
+   "returns": 12,
+   "first_return": "2025-02-24T12:00",
+   "tolerance": 0.00065,
+   "block_merged_with_level": false
+  },
+  "blocks": {
+   "illustrative": true,
+   "basis": "named real H1 candles given a starting state by hand (two failed bullish blocks from Sunday evening, one from Monday's London that later recovered, one live block before the 06:00 expansion), then walked through blockStep on the real H1 bars for hits and returns. Chosen so the baseline's join and already-marked rules leave three separate drawings.",
+   "tier": "H1",
+   "prefix": "H1 ",
+   "mean_range_20": 0.00118,
+   "join": 0.00059,
+   "tolerance": 0.00012,
+   "candidates": [
+    {
+     "name": "mit_a",
+     "kind": "MIT",
+     "role": 1,
+     "state": 2,
+     "expected": -1,
+     "candle": "2025-02-23T23:00",
+     "band": [
+      1.05154,
+      1.05194
+     ],
+     "line_at": 1.05154,
+     "far_at": 1.05194,
+     "hits": 2
+    },
+    {
+     "name": "mit_b",
+     "kind": "MIT",
+     "role": 1,
+     "state": 2,
+     "expected": -1,
+     "candle": "2025-02-23T22:00",
+     "band": [
+      1.05192,
+      1.05228
+     ],
+     "line_at": 1.05192,
+     "far_at": 1.05228,
+     "hits": 1
+    },
+    {
+     "name": "rcl",
+     "kind": "RCL",
+     "role": 3,
+     "state": 3,
+     "expected": 1,
+     "candle": "2025-02-24T03:00",
+     "band": [
+      1.04795,
+      1.04912
+     ],
+     "line_at": 1.04912,
+     "far_at": 1.04795,
+     "hits": 2
+    },
+    {
+     "name": "ob",
+     "kind": "OB",
+     "role": 0,
+     "state": 1,
+     "expected": 1,
+     "candle": "2025-02-25T05:00",
+     "band": [
+      1.04725,
+      1.04729
+     ],
+     "line_at": 1.04739,
+     "far_at": 1.04651,
+     "hits": 0
+    }
+   ],
+   "return_glyphs": [
+    {
+     "bar": "2025-02-24T15:15",
+     "glyph": "▼",
+     "candidates": [
+      "rcl"
+     ]
+    },
+    {
+     "bar": "2025-02-25T01:25",
+     "glyph": "▼",
+     "candidates": [
+      "rcl"
+     ]
+    },
+    {
+     "bar": "2025-02-25T03:15",
+     "glyph": "▼",
+     "candidates": [
+      "rcl"
+     ]
+    },
+    {
+     "bar": "2025-02-25T06:50",
+     "glyph": "▼",
+     "candidates": [
+      "rcl"
+     ]
+    },
+    {
+     "bar": "2025-02-25T09:10",
+     "glyph": "▲",
+     "candidates": [
+      "rcl"
+     ]
+    },
+    {
+     "bar": "2025-02-25T10:25",
+     "glyph": "▼",
+     "candidates": [
+      "mit_a",
+      "mit_b"
+     ]
+    },
+    {
+     "bar": "2025-02-25T12:10",
+     "glyph": "▲",
+     "candidates": [
+      "rcl"
+     ]
+    },
+    {
+     "bar": "2025-02-25T13:40",
+     "glyph": "▼",
+     "candidates": [
+      "mit_a"
+     ]
+    }
+   ]
+  },
+  "structure": {
+   "illustrative": true,
+   "basis": "PLAN §2.3 (as revised 2026-12-01: equal neighbours count as one candle) run by this twin on five-minute bars from 2025-01-20T00:00; not checked against brief B's twin or TradingView",
+   "defaults": {
+    "ST": false,
+    "IT": true,
+    "LT": true
+   },
+   "counts": {
+    "ST": 125,
+    "IT": 31,
+    "LT": 8
+   },
+   "marks": [
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04729,
+     "bar": "2025-02-24T15:00",
+     "known": "2025-02-24T15:10",
+     "tooltip": "Short-term low 1.04729\nbar 2025-02-24 15:00 NY\nknown 2025-02-24 15:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04792,
+     "bar": "2025-02-24T15:15",
+     "known": "2025-02-24T15:25",
+     "tooltip": "Short-term high 1.04792\nbar 2025-02-24 15:15 NY\nknown 2025-02-24 15:25 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04792,
+     "bar": "2025-02-24T15:15",
+     "known": "2025-02-24T15:40",
+     "tooltip": "Intermediate-term high 1.04792\nbar 2025-02-24 15:15 NY\nknown 2025-02-24 15:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04683,
+     "bar": "2025-02-24T15:20",
+     "known": "2025-02-24T15:30",
+     "tooltip": "Short-term low 1.04683\nbar 2025-02-24 15:20 NY\nknown 2025-02-24 15:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04741,
+     "bar": "2025-02-24T15:30",
+     "known": "2025-02-24T15:40",
+     "tooltip": "Short-term high 1.04741\nbar 2025-02-24 15:30 NY\nknown 2025-02-24 15:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04656,
+     "bar": "2025-02-24T15:45",
+     "known": "2025-02-24T15:55",
+     "tooltip": "Short-term low 1.04656\nbar 2025-02-24 15:45 NY\nknown 2025-02-24 15:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04685,
+     "bar": "2025-02-24T15:50",
+     "known": "2025-02-24T16:00",
+     "tooltip": "Short-term high 1.04685\nbar 2025-02-24 15:50 NY\nknown 2025-02-24 16:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04616,
+     "bar": "2025-02-24T16:00",
+     "known": "2025-02-24T16:10",
+     "tooltip": "Short-term low 1.04616\nbar 2025-02-24 16:00 NY\nknown 2025-02-24 16:10 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04616,
+     "bar": "2025-02-24T16:00",
+     "known": "2025-02-24T16:35",
+     "tooltip": "Intermediate-term low 1.04616\nbar 2025-02-24 16:00 NY\nknown 2025-02-24 16:35 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "low",
+     "price": 1.04616,
+     "bar": "2025-02-24T16:00",
+     "known": "2025-02-24T18:00",
+     "tooltip": "Long-term low 1.04616\nbar 2025-02-24 16:00 NY\nknown 2025-02-24 18:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04662,
+     "bar": "2025-02-24T16:15",
+     "known": "2025-02-24T16:25",
+     "tooltip": "Short-term high 1.04662\nbar 2025-02-24 16:15 NY\nknown 2025-02-24 16:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04637,
+     "bar": "2025-02-24T16:25",
+     "known": "2025-02-24T16:35",
+     "tooltip": "Short-term low 1.04637\nbar 2025-02-24 16:25 NY\nknown 2025-02-24 16:35 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04664,
+     "bar": "2025-02-24T16:35",
+     "known": "2025-02-24T16:45",
+     "tooltip": "Short-term high 1.04664\nbar 2025-02-24 16:35 NY\nknown 2025-02-24 16:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0468,
+     "bar": "2025-02-24T17:00",
+     "known": "2025-02-24T17:10",
+     "tooltip": "Short-term high 1.04680\nbar 2025-02-24 17:00 NY\nknown 2025-02-24 17:10 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.0468,
+     "bar": "2025-02-24T17:00",
+     "known": "2025-02-24T17:25",
+     "tooltip": "Intermediate-term high 1.04680\nbar 2025-02-24 17:00 NY\nknown 2025-02-24 17:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04634,
+     "bar": "2025-02-24T17:00",
+     "known": "2025-02-24T17:10",
+     "tooltip": "Short-term low 1.04634\nbar 2025-02-24 17:00 NY\nknown 2025-02-24 17:10 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04634,
+     "bar": "2025-02-24T17:00",
+     "known": "2025-02-24T18:00",
+     "tooltip": "Intermediate-term low 1.04634\nbar 2025-02-24 17:00 NY\nknown 2025-02-24 18:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04671,
+     "bar": "2025-02-24T17:15",
+     "known": "2025-02-24T17:25",
+     "tooltip": "Short-term high 1.04671\nbar 2025-02-24 17:15 NY\nknown 2025-02-24 17:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0467,
+     "bar": "2025-02-24T17:30",
+     "known": "2025-02-24T17:40",
+     "tooltip": "Short-term high 1.04670\nbar 2025-02-24 17:30 NY\nknown 2025-02-24 17:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04671,
+     "bar": "2025-02-24T17:45",
+     "known": "2025-02-24T17:55",
+     "tooltip": "Short-term high 1.04671\nbar 2025-02-24 17:45 NY\nknown 2025-02-24 17:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04651,
+     "bar": "2025-02-24T17:50",
+     "known": "2025-02-24T18:00",
+     "tooltip": "Short-term low 1.04651\nbar 2025-02-24 17:50 NY\nknown 2025-02-24 18:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04702,
+     "bar": "2025-02-24T17:55",
+     "known": "2025-02-24T18:05",
+     "tooltip": "Short-term high 1.04702\nbar 2025-02-24 17:55 NY\nknown 2025-02-24 18:05 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04702,
+     "bar": "2025-02-24T17:55",
+     "known": "2025-02-24T18:30",
+     "tooltip": "Intermediate-term high 1.04702\nbar 2025-02-24 17:55 NY\nknown 2025-02-24 18:30 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "high",
+     "price": 1.04702,
+     "bar": "2025-02-24T17:55",
+     "known": "2025-02-24T19:10",
+     "tooltip": "Long-term high 1.04702\nbar 2025-02-24 17:55 NY\nknown 2025-02-24 19:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04617,
+     "bar": "2025-02-24T18:15",
+     "known": "2025-02-24T18:25",
+     "tooltip": "Short-term low 1.04617\nbar 2025-02-24 18:15 NY\nknown 2025-02-24 18:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04627,
+     "bar": "2025-02-24T18:20",
+     "known": "2025-02-24T18:30",
+     "tooltip": "Short-term high 1.04627\nbar 2025-02-24 18:20 NY\nknown 2025-02-24 18:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04614,
+     "bar": "2025-02-24T18:25",
+     "known": "2025-02-24T18:35",
+     "tooltip": "Short-term low 1.04614\nbar 2025-02-24 18:25 NY\nknown 2025-02-24 18:35 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04609,
+     "bar": "2025-02-24T18:40",
+     "known": "2025-02-24T18:50",
+     "tooltip": "Short-term low 1.04609\nbar 2025-02-24 18:40 NY\nknown 2025-02-24 18:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04643,
+     "bar": "2025-02-24T18:45",
+     "known": "2025-02-24T18:55",
+     "tooltip": "Short-term high 1.04643\nbar 2025-02-24 18:45 NY\nknown 2025-02-24 18:55 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04643,
+     "bar": "2025-02-24T18:45",
+     "known": "2025-02-24T19:10",
+     "tooltip": "Intermediate-term high 1.04643\nbar 2025-02-24 18:45 NY\nknown 2025-02-24 19:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04602,
+     "bar": "2025-02-24T18:55",
+     "known": "2025-02-24T19:05",
+     "tooltip": "Short-term low 1.04602\nbar 2025-02-24 18:55 NY\nknown 2025-02-24 19:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04628,
+     "bar": "2025-02-24T19:00",
+     "known": "2025-02-24T19:10",
+     "tooltip": "Short-term high 1.04628\nbar 2025-02-24 19:00 NY\nknown 2025-02-24 19:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04596,
+     "bar": "2025-02-24T19:10",
+     "known": "2025-02-24T19:20",
+     "tooltip": "Short-term low 1.04596\nbar 2025-02-24 19:10 NY\nknown 2025-02-24 19:20 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04596,
+     "bar": "2025-02-24T19:10",
+     "known": "2025-02-24T19:55",
+     "tooltip": "Intermediate-term low 1.04596\nbar 2025-02-24 19:10 NY\nknown 2025-02-24 19:55 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "low",
+     "price": 1.04596,
+     "bar": "2025-02-24T19:10",
+     "known": "2025-02-24T23:05",
+     "tooltip": "Long-term low 1.04596\nbar 2025-02-24 19:10 NY\nknown 2025-02-24 23:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04611,
+     "bar": "2025-02-24T19:20",
+     "known": "2025-02-24T19:30",
+     "tooltip": "Short-term high 1.04611\nbar 2025-02-24 19:20 NY\nknown 2025-02-24 19:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04625,
+     "bar": "2025-02-24T19:40",
+     "known": "2025-02-24T19:50",
+     "tooltip": "Short-term high 1.04625\nbar 2025-02-24 19:40 NY\nknown 2025-02-24 19:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.0461,
+     "bar": "2025-02-24T19:45",
+     "known": "2025-02-24T19:55",
+     "tooltip": "Short-term low 1.04610\nbar 2025-02-24 19:45 NY\nknown 2025-02-24 19:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04641,
+     "bar": "2025-02-24T19:50",
+     "known": "2025-02-24T20:00",
+     "tooltip": "Short-term high 1.04641\nbar 2025-02-24 19:50 NY\nknown 2025-02-24 20:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04656,
+     "bar": "2025-02-24T20:00",
+     "known": "2025-02-24T20:10",
+     "tooltip": "Short-term high 1.04656\nbar 2025-02-24 20:00 NY\nknown 2025-02-24 20:10 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04656,
+     "bar": "2025-02-24T20:00",
+     "known": "2025-02-24T20:40",
+     "tooltip": "Intermediate-term high 1.04656\nbar 2025-02-24 20:00 NY\nknown 2025-02-24 20:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04605,
+     "bar": "2025-02-24T20:20",
+     "known": "2025-02-24T20:30",
+     "tooltip": "Short-term low 1.04605\nbar 2025-02-24 20:20 NY\nknown 2025-02-24 20:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04639,
+     "bar": "2025-02-24T20:30",
+     "known": "2025-02-24T20:40",
+     "tooltip": "Short-term high 1.04639\nbar 2025-02-24 20:30 NY\nknown 2025-02-24 20:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04605,
+     "bar": "2025-02-24T20:35",
+     "known": "2025-02-24T20:45",
+     "tooltip": "Short-term low 1.04605\nbar 2025-02-24 20:35 NY\nknown 2025-02-24 20:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04674,
+     "bar": "2025-02-24T21:00",
+     "known": "2025-02-24T21:10",
+     "tooltip": "Short-term high 1.04674\nbar 2025-02-24 21:00 NY\nknown 2025-02-24 21:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04704,
+     "bar": "2025-02-24T21:20",
+     "known": "2025-02-24T21:30",
+     "tooltip": "Short-term high 1.04704\nbar 2025-02-24 21:20 NY\nknown 2025-02-24 21:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04651,
+     "bar": "2025-02-24T21:20",
+     "known": "2025-02-24T21:30",
+     "tooltip": "Short-term low 1.04651\nbar 2025-02-24 21:20 NY\nknown 2025-02-24 21:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04731,
+     "bar": "2025-02-24T21:45",
+     "known": "2025-02-24T21:55",
+     "tooltip": "Short-term high 1.04731\nbar 2025-02-24 21:45 NY\nknown 2025-02-24 21:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04761,
+     "bar": "2025-02-24T22:00",
+     "known": "2025-02-24T22:10",
+     "tooltip": "Short-term high 1.04761\nbar 2025-02-24 22:00 NY\nknown 2025-02-24 22:10 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04761,
+     "bar": "2025-02-24T22:00",
+     "known": "2025-02-24T22:55",
+     "tooltip": "Intermediate-term high 1.04761\nbar 2025-02-24 22:00 NY\nknown 2025-02-24 22:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04728,
+     "bar": "2025-02-24T22:05",
+     "known": "2025-02-24T22:15",
+     "tooltip": "Short-term low 1.04728\nbar 2025-02-24 22:05 NY\nknown 2025-02-24 22:15 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04712,
+     "bar": "2025-02-24T22:20",
+     "known": "2025-02-24T22:30",
+     "tooltip": "Short-term low 1.04712\nbar 2025-02-24 22:20 NY\nknown 2025-02-24 22:30 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04712,
+     "bar": "2025-02-24T22:20",
+     "known": "2025-02-24T23:05",
+     "tooltip": "Intermediate-term low 1.04712\nbar 2025-02-24 22:20 NY\nknown 2025-02-24 23:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04748,
+     "bar": "2025-02-24T22:45",
+     "known": "2025-02-24T22:55",
+     "tooltip": "Short-term high 1.04748\nbar 2025-02-24 22:45 NY\nknown 2025-02-24 22:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04724,
+     "bar": "2025-02-24T22:55",
+     "known": "2025-02-24T23:05",
+     "tooltip": "Short-term low 1.04724\nbar 2025-02-24 22:55 NY\nknown 2025-02-24 23:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04743,
+     "bar": "2025-02-24T23:00",
+     "known": "2025-02-24T23:10",
+     "tooltip": "Short-term high 1.04743\nbar 2025-02-24 23:00 NY\nknown 2025-02-24 23:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04746,
+     "bar": "2025-02-24T23:20",
+     "known": "2025-02-24T23:30",
+     "tooltip": "Short-term low 1.04746\nbar 2025-02-24 23:20 NY\nknown 2025-02-24 23:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04771,
+     "bar": "2025-02-24T23:25",
+     "known": "2025-02-24T23:35",
+     "tooltip": "Short-term high 1.04771\nbar 2025-02-24 23:25 NY\nknown 2025-02-24 23:35 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04771,
+     "bar": "2025-02-24T23:25",
+     "known": "2025-02-24T23:50",
+     "tooltip": "Intermediate-term high 1.04771\nbar 2025-02-24 23:25 NY\nknown 2025-02-24 23:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04728,
+     "bar": "2025-02-24T23:35",
+     "known": "2025-02-24T23:45",
+     "tooltip": "Short-term low 1.04728\nbar 2025-02-24 23:35 NY\nknown 2025-02-24 23:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04756,
+     "bar": "2025-02-24T23:40",
+     "known": "2025-02-24T23:50",
+     "tooltip": "Short-term high 1.04756\nbar 2025-02-24 23:40 NY\nknown 2025-02-24 23:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04723,
+     "bar": "2025-02-24T23:50",
+     "known": "2025-02-25T00:00",
+     "tooltip": "Short-term low 1.04723\nbar 2025-02-24 23:50 NY\nknown 2025-02-25 00:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04736,
+     "bar": "2025-02-25T00:05",
+     "known": "2025-02-25T00:15",
+     "tooltip": "Short-term high 1.04736\nbar 2025-02-25 00:05 NY\nknown 2025-02-25 00:15 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04723,
+     "bar": "2025-02-25T00:10",
+     "known": "2025-02-25T00:20",
+     "tooltip": "Short-term low 1.04723\nbar 2025-02-25 00:10 NY\nknown 2025-02-25 00:20 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04722,
+     "bar": "2025-02-25T00:20",
+     "known": "2025-02-25T00:30",
+     "tooltip": "Short-term low 1.04722\nbar 2025-02-25 00:20 NY\nknown 2025-02-25 00:30 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04722,
+     "bar": "2025-02-25T00:20",
+     "known": "2025-02-25T00:40",
+     "tooltip": "Intermediate-term low 1.04722\nbar 2025-02-25 00:20 NY\nknown 2025-02-25 00:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04749,
+     "bar": "2025-02-25T00:25",
+     "known": "2025-02-25T00:35",
+     "tooltip": "Short-term high 1.04749\nbar 2025-02-25 00:25 NY\nknown 2025-02-25 00:35 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04733,
+     "bar": "2025-02-25T00:30",
+     "known": "2025-02-25T00:40",
+     "tooltip": "Short-term low 1.04733\nbar 2025-02-25 00:30 NY\nknown 2025-02-25 00:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04772,
+     "bar": "2025-02-25T00:40",
+     "known": "2025-02-25T00:50",
+     "tooltip": "Short-term high 1.04772\nbar 2025-02-25 00:40 NY\nknown 2025-02-25 00:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0478,
+     "bar": "2025-02-25T00:55",
+     "known": "2025-02-25T01:05",
+     "tooltip": "Short-term high 1.04780\nbar 2025-02-25 00:55 NY\nknown 2025-02-25 01:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.0475,
+     "bar": "2025-02-25T01:00",
+     "known": "2025-02-25T01:10",
+     "tooltip": "Short-term low 1.04750\nbar 2025-02-25 01:00 NY\nknown 2025-02-25 01:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04759,
+     "bar": "2025-02-25T01:15",
+     "known": "2025-02-25T01:25",
+     "tooltip": "Short-term low 1.04759\nbar 2025-02-25 01:15 NY\nknown 2025-02-25 01:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04799,
+     "bar": "2025-02-25T01:25",
+     "known": "2025-02-25T01:35",
+     "tooltip": "Short-term high 1.04799\nbar 2025-02-25 01:25 NY\nknown 2025-02-25 01:35 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04799,
+     "bar": "2025-02-25T01:25",
+     "known": "2025-02-25T01:55",
+     "tooltip": "Intermediate-term high 1.04799\nbar 2025-02-25 01:25 NY\nknown 2025-02-25 01:55 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "high",
+     "price": 1.04799,
+     "bar": "2025-02-25T01:25",
+     "known": "2025-02-25T03:05",
+     "tooltip": "Long-term high 1.04799\nbar 2025-02-25 01:25 NY\nknown 2025-02-25 03:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04741,
+     "bar": "2025-02-25T01:40",
+     "known": "2025-02-25T01:50",
+     "tooltip": "Short-term low 1.04741\nbar 2025-02-25 01:40 NY\nknown 2025-02-25 01:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04775,
+     "bar": "2025-02-25T01:45",
+     "known": "2025-02-25T01:55",
+     "tooltip": "Short-term high 1.04775\nbar 2025-02-25 01:45 NY\nknown 2025-02-25 01:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04724,
+     "bar": "2025-02-25T01:50",
+     "known": "2025-02-25T02:00",
+     "tooltip": "Short-term low 1.04724\nbar 2025-02-25 01:50 NY\nknown 2025-02-25 02:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04774,
+     "bar": "2025-02-25T02:00",
+     "known": "2025-02-25T02:10",
+     "tooltip": "Short-term high 1.04774\nbar 2025-02-25 02:00 NY\nknown 2025-02-25 02:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04666,
+     "bar": "2025-02-25T02:05",
+     "known": "2025-02-25T02:15",
+     "tooltip": "Short-term low 1.04666\nbar 2025-02-25 02:05 NY\nknown 2025-02-25 02:15 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04666,
+     "bar": "2025-02-25T02:05",
+     "known": "2025-02-25T02:30",
+     "tooltip": "Intermediate-term low 1.04666\nbar 2025-02-25 02:05 NY\nknown 2025-02-25 02:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0474,
+     "bar": "2025-02-25T02:15",
+     "known": "2025-02-25T02:25",
+     "tooltip": "Short-term high 1.04740\nbar 2025-02-25 02:15 NY\nknown 2025-02-25 02:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04679,
+     "bar": "2025-02-25T02:20",
+     "known": "2025-02-25T02:30",
+     "tooltip": "Short-term low 1.04679\nbar 2025-02-25 02:20 NY\nknown 2025-02-25 02:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04753,
+     "bar": "2025-02-25T02:25",
+     "known": "2025-02-25T02:35",
+     "tooltip": "Short-term high 1.04753\nbar 2025-02-25 02:25 NY\nknown 2025-02-25 02:35 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04753,
+     "bar": "2025-02-25T02:25",
+     "known": "2025-02-25T03:05",
+     "tooltip": "Intermediate-term high 1.04753\nbar 2025-02-25 02:25 NY\nknown 2025-02-25 03:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04665,
+     "bar": "2025-02-25T02:40",
+     "known": "2025-02-25T02:50",
+     "tooltip": "Short-term low 1.04665\nbar 2025-02-25 02:40 NY\nknown 2025-02-25 02:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0473,
+     "bar": "2025-02-25T02:55",
+     "known": "2025-02-25T03:05",
+     "tooltip": "Short-term high 1.04730\nbar 2025-02-25 02:55 NY\nknown 2025-02-25 03:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.0456,
+     "bar": "2025-02-25T03:00",
+     "known": "2025-02-25T03:10",
+     "tooltip": "Short-term low 1.04560\nbar 2025-02-25 03:00 NY\nknown 2025-02-25 03:10 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.0456,
+     "bar": "2025-02-25T03:00",
+     "known": "2025-02-25T03:45",
+     "tooltip": "Intermediate-term low 1.04560\nbar 2025-02-25 03:00 NY\nknown 2025-02-25 03:45 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "low",
+     "price": 1.0456,
+     "bar": "2025-02-25T03:00",
+     "known": "2025-02-25T05:30",
+     "tooltip": "Long-term low 1.04560\nbar 2025-02-25 03:00 NY\nknown 2025-02-25 05:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04787,
+     "bar": "2025-02-25T03:15",
+     "known": "2025-02-25T03:25",
+     "tooltip": "Short-term high 1.04787\nbar 2025-02-25 03:15 NY\nknown 2025-02-25 03:25 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04787,
+     "bar": "2025-02-25T03:15",
+     "known": "2025-02-25T04:00",
+     "tooltip": "Intermediate-term high 1.04787\nbar 2025-02-25 03:15 NY\nknown 2025-02-25 04:00 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "high",
+     "price": 1.04787,
+     "bar": "2025-02-25T03:15",
+     "known": "2025-02-25T04:50",
+     "tooltip": "Long-term high 1.04787\nbar 2025-02-25 03:15 NY\nknown 2025-02-25 04:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04586,
+     "bar": "2025-02-25T03:35",
+     "known": "2025-02-25T03:45",
+     "tooltip": "Short-term low 1.04586\nbar 2025-02-25 03:35 NY\nknown 2025-02-25 03:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04719,
+     "bar": "2025-02-25T03:50",
+     "known": "2025-02-25T04:00",
+     "tooltip": "Short-term high 1.04719\nbar 2025-02-25 03:50 NY\nknown 2025-02-25 04:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04665,
+     "bar": "2025-02-25T03:55",
+     "known": "2025-02-25T04:05",
+     "tooltip": "Short-term low 1.04665\nbar 2025-02-25 03:55 NY\nknown 2025-02-25 04:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0474,
+     "bar": "2025-02-25T04:00",
+     "known": "2025-02-25T04:10",
+     "tooltip": "Short-term high 1.04740\nbar 2025-02-25 04:00 NY\nknown 2025-02-25 04:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04687,
+     "bar": "2025-02-25T04:05",
+     "known": "2025-02-25T04:15",
+     "tooltip": "Short-term low 1.04687\nbar 2025-02-25 04:05 NY\nknown 2025-02-25 04:15 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04784,
+     "bar": "2025-02-25T04:25",
+     "known": "2025-02-25T04:35",
+     "tooltip": "Short-term high 1.04784\nbar 2025-02-25 04:25 NY\nknown 2025-02-25 04:35 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04784,
+     "bar": "2025-02-25T04:25",
+     "known": "2025-02-25T04:50",
+     "tooltip": "Intermediate-term high 1.04784\nbar 2025-02-25 04:25 NY\nknown 2025-02-25 04:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04734,
+     "bar": "2025-02-25T04:40",
+     "known": "2025-02-25T04:50",
+     "tooltip": "Short-term high 1.04734\nbar 2025-02-25 04:40 NY\nknown 2025-02-25 04:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04683,
+     "bar": "2025-02-25T04:50",
+     "known": "2025-02-25T05:00",
+     "tooltip": "Short-term low 1.04683\nbar 2025-02-25 04:50 NY\nknown 2025-02-25 05:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04739,
+     "bar": "2025-02-25T05:00",
+     "known": "2025-02-25T05:10",
+     "tooltip": "Short-term high 1.04739\nbar 2025-02-25 05:00 NY\nknown 2025-02-25 05:10 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04739,
+     "bar": "2025-02-25T05:00",
+     "known": "2025-02-25T05:30",
+     "tooltip": "Intermediate-term high 1.04739\nbar 2025-02-25 05:00 NY\nknown 2025-02-25 05:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04651,
+     "bar": "2025-02-25T05:10",
+     "known": "2025-02-25T05:20",
+     "tooltip": "Short-term low 1.04651\nbar 2025-02-25 05:10 NY\nknown 2025-02-25 05:20 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04651,
+     "bar": "2025-02-25T05:10",
+     "known": "2025-02-25T05:30",
+     "tooltip": "Intermediate-term low 1.04651\nbar 2025-02-25 05:10 NY\nknown 2025-02-25 05:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04711,
+     "bar": "2025-02-25T05:20",
+     "known": "2025-02-25T05:30",
+     "tooltip": "Short-term high 1.04711\nbar 2025-02-25 05:20 NY\nknown 2025-02-25 05:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04654,
+     "bar": "2025-02-25T05:20",
+     "known": "2025-02-25T05:30",
+     "tooltip": "Short-term low 1.04654\nbar 2025-02-25 05:20 NY\nknown 2025-02-25 05:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04707,
+     "bar": "2025-02-25T05:30",
+     "known": "2025-02-25T05:40",
+     "tooltip": "Short-term high 1.04707\nbar 2025-02-25 05:30 NY\nknown 2025-02-25 05:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04732,
+     "bar": "2025-02-25T05:45",
+     "known": "2025-02-25T05:55",
+     "tooltip": "Short-term high 1.04732\nbar 2025-02-25 05:45 NY\nknown 2025-02-25 05:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04689,
+     "bar": "2025-02-25T05:50",
+     "known": "2025-02-25T06:00",
+     "tooltip": "Short-term low 1.04689\nbar 2025-02-25 05:50 NY\nknown 2025-02-25 06:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04738,
+     "bar": "2025-02-25T06:00",
+     "known": "2025-02-25T06:10",
+     "tooltip": "Short-term high 1.04738\nbar 2025-02-25 06:00 NY\nknown 2025-02-25 06:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04714,
+     "bar": "2025-02-25T06:05",
+     "known": "2025-02-25T06:15",
+     "tooltip": "Short-term low 1.04714\nbar 2025-02-25 06:05 NY\nknown 2025-02-25 06:15 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04793,
+     "bar": "2025-02-25T06:15",
+     "known": "2025-02-25T06:25",
+     "tooltip": "Short-term high 1.04793\nbar 2025-02-25 06:15 NY\nknown 2025-02-25 06:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04761,
+     "bar": "2025-02-25T06:25",
+     "known": "2025-02-25T06:35",
+     "tooltip": "Short-term low 1.04761\nbar 2025-02-25 06:25 NY\nknown 2025-02-25 06:35 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04891,
+     "bar": "2025-02-25T06:35",
+     "known": "2025-02-25T06:45",
+     "tooltip": "Short-term high 1.04891\nbar 2025-02-25 06:35 NY\nknown 2025-02-25 06:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04896,
+     "bar": "2025-02-25T06:50",
+     "known": "2025-02-25T07:00",
+     "tooltip": "Short-term high 1.04896\nbar 2025-02-25 06:50 NY\nknown 2025-02-25 07:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04931,
+     "bar": "2025-02-25T07:15",
+     "known": "2025-02-25T07:25",
+     "tooltip": "Short-term low 1.04931\nbar 2025-02-25 07:15 NY\nknown 2025-02-25 07:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04999,
+     "bar": "2025-02-25T07:25",
+     "known": "2025-02-25T07:35",
+     "tooltip": "Short-term high 1.04999\nbar 2025-02-25 07:25 NY\nknown 2025-02-25 07:35 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.04999,
+     "bar": "2025-02-25T07:25",
+     "known": "2025-02-25T08:15",
+     "tooltip": "Intermediate-term high 1.04999\nbar 2025-02-25 07:25 NY\nknown 2025-02-25 08:15 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04882,
+     "bar": "2025-02-25T07:45",
+     "known": "2025-02-25T07:55",
+     "tooltip": "Short-term low 1.04882\nbar 2025-02-25 07:45 NY\nknown 2025-02-25 07:55 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04882,
+     "bar": "2025-02-25T07:45",
+     "known": "2025-02-25T08:30",
+     "tooltip": "Intermediate-term low 1.04882\nbar 2025-02-25 07:45 NY\nknown 2025-02-25 08:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04996,
+     "bar": "2025-02-25T08:05",
+     "known": "2025-02-25T08:15",
+     "tooltip": "Short-term high 1.04996\nbar 2025-02-25 08:05 NY\nknown 2025-02-25 08:15 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.04987,
+     "bar": "2025-02-25T08:15",
+     "known": "2025-02-25T08:25",
+     "tooltip": "Short-term high 1.04987\nbar 2025-02-25 08:15 NY\nknown 2025-02-25 08:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04933,
+     "bar": "2025-02-25T08:20",
+     "known": "2025-02-25T08:30",
+     "tooltip": "Short-term low 1.04933\nbar 2025-02-25 08:20 NY\nknown 2025-02-25 08:30 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05096,
+     "bar": "2025-02-25T08:45",
+     "known": "2025-02-25T08:55",
+     "tooltip": "Short-term high 1.05096\nbar 2025-02-25 08:45 NY\nknown 2025-02-25 08:55 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.05096,
+     "bar": "2025-02-25T08:45",
+     "known": "2025-02-25T09:35",
+     "tooltip": "Intermediate-term high 1.05096\nbar 2025-02-25 08:45 NY\nknown 2025-02-25 09:35 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04918,
+     "bar": "2025-02-25T09:10",
+     "known": "2025-02-25T09:20",
+     "tooltip": "Short-term low 1.04918\nbar 2025-02-25 09:10 NY\nknown 2025-02-25 09:20 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04918,
+     "bar": "2025-02-25T09:10",
+     "known": "2025-02-25T09:45",
+     "tooltip": "Intermediate-term low 1.04918\nbar 2025-02-25 09:10 NY\nknown 2025-02-25 09:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05047,
+     "bar": "2025-02-25T09:25",
+     "known": "2025-02-25T09:35",
+     "tooltip": "Short-term high 1.05047\nbar 2025-02-25 09:25 NY\nknown 2025-02-25 09:35 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04975,
+     "bar": "2025-02-25T09:35",
+     "known": "2025-02-25T09:45",
+     "tooltip": "Short-term low 1.04975\nbar 2025-02-25 09:35 NY\nknown 2025-02-25 09:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05047,
+     "bar": "2025-02-25T09:50",
+     "known": "2025-02-25T10:00",
+     "tooltip": "Short-term high 1.05047\nbar 2025-02-25 09:50 NY\nknown 2025-02-25 10:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.05012,
+     "bar": "2025-02-25T09:55",
+     "known": "2025-02-25T10:05",
+     "tooltip": "Short-term low 1.05012\nbar 2025-02-25 09:55 NY\nknown 2025-02-25 10:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05191,
+     "bar": "2025-02-25T10:25",
+     "known": "2025-02-25T10:35",
+     "tooltip": "Short-term high 1.05191\nbar 2025-02-25 10:25 NY\nknown 2025-02-25 10:35 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.05191,
+     "bar": "2025-02-25T10:25",
+     "known": "2025-02-25T11:10",
+     "tooltip": "Intermediate-term high 1.05191\nbar 2025-02-25 10:25 NY\nknown 2025-02-25 11:10 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "high",
+     "price": 1.05191,
+     "bar": "2025-02-25T10:25",
+     "known": "2025-02-25T13:25",
+     "tooltip": "Long-term high 1.05191\nbar 2025-02-25 10:25 NY\nknown 2025-02-25 13:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04949,
+     "bar": "2025-02-25T10:55",
+     "known": "2025-02-25T11:05",
+     "tooltip": "Short-term low 1.04949\nbar 2025-02-25 10:55 NY\nknown 2025-02-25 11:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05014,
+     "bar": "2025-02-25T11:00",
+     "known": "2025-02-25T11:10",
+     "tooltip": "Short-term high 1.05014\nbar 2025-02-25 11:00 NY\nknown 2025-02-25 11:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04944,
+     "bar": "2025-02-25T11:05",
+     "known": "2025-02-25T11:15",
+     "tooltip": "Short-term low 1.04944\nbar 2025-02-25 11:05 NY\nknown 2025-02-25 11:15 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04944,
+     "bar": "2025-02-25T11:05",
+     "known": "2025-02-25T11:40",
+     "tooltip": "Intermediate-term low 1.04944\nbar 2025-02-25 11:05 NY\nknown 2025-02-25 11:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05037,
+     "bar": "2025-02-25T11:15",
+     "known": "2025-02-25T11:25",
+     "tooltip": "Short-term high 1.05037\nbar 2025-02-25 11:15 NY\nknown 2025-02-25 11:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.0496,
+     "bar": "2025-02-25T11:30",
+     "known": "2025-02-25T11:40",
+     "tooltip": "Short-term low 1.04960\nbar 2025-02-25 11:30 NY\nknown 2025-02-25 11:40 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0505,
+     "bar": "2025-02-25T11:40",
+     "known": "2025-02-25T11:50",
+     "tooltip": "Short-term high 1.05050\nbar 2025-02-25 11:40 NY\nknown 2025-02-25 11:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04996,
+     "bar": "2025-02-25T11:40",
+     "known": "2025-02-25T11:50",
+     "tooltip": "Short-term low 1.04996\nbar 2025-02-25 11:40 NY\nknown 2025-02-25 11:50 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05059,
+     "bar": "2025-02-25T11:50",
+     "known": "2025-02-25T12:00",
+     "tooltip": "Short-term high 1.05059\nbar 2025-02-25 11:50 NY\nknown 2025-02-25 12:00 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.04837,
+     "bar": "2025-02-25T12:10",
+     "known": "2025-02-25T12:20",
+     "tooltip": "Short-term low 1.04837\nbar 2025-02-25 12:10 NY\nknown 2025-02-25 12:20 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.04837,
+     "bar": "2025-02-25T12:10",
+     "known": "2025-02-25T13:25",
+     "tooltip": "Intermediate-term low 1.04837\nbar 2025-02-25 12:10 NY\nknown 2025-02-25 13:25 NY"
+    },
+    {
+     "tier": "LT",
+     "side": "low",
+     "price": 1.04837,
+     "bar": "2025-02-25T12:10",
+     "known": "2025-02-25T14:05",
+     "tooltip": "Long-term low 1.04837\nbar 2025-02-25 12:10 NY\nknown 2025-02-25 14:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.0509,
+     "bar": "2025-02-25T13:05",
+     "known": "2025-02-25T13:15",
+     "tooltip": "Short-term high 1.05090\nbar 2025-02-25 13:05 NY\nknown 2025-02-25 13:15 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.0509,
+     "bar": "2025-02-25T13:05",
+     "known": "2025-02-25T13:25",
+     "tooltip": "Intermediate-term high 1.05090\nbar 2025-02-25 13:05 NY\nknown 2025-02-25 13:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05065,
+     "bar": "2025-02-25T13:15",
+     "known": "2025-02-25T13:25",
+     "tooltip": "Short-term high 1.05065\nbar 2025-02-25 13:15 NY\nknown 2025-02-25 13:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.05033,
+     "bar": "2025-02-25T13:15",
+     "known": "2025-02-25T13:25",
+     "tooltip": "Short-term low 1.05033\nbar 2025-02-25 13:15 NY\nknown 2025-02-25 13:25 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05062,
+     "bar": "2025-02-25T13:25",
+     "known": "2025-02-25T13:35",
+     "tooltip": "Short-term high 1.05062\nbar 2025-02-25 13:25 NY\nknown 2025-02-25 13:35 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.05027,
+     "bar": "2025-02-25T13:30",
+     "known": "2025-02-25T13:40",
+     "tooltip": "Short-term low 1.05027\nbar 2025-02-25 13:30 NY\nknown 2025-02-25 13:40 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.05027,
+     "bar": "2025-02-25T13:30",
+     "known": "2025-02-25T14:05",
+     "tooltip": "Intermediate-term low 1.05027\nbar 2025-02-25 13:30 NY\nknown 2025-02-25 14:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05179,
+     "bar": "2025-02-25T13:40",
+     "known": "2025-02-25T13:50",
+     "tooltip": "Short-term high 1.05179\nbar 2025-02-25 13:40 NY\nknown 2025-02-25 13:50 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "high",
+     "price": 1.05179,
+     "bar": "2025-02-25T13:40",
+     "known": "2025-02-25T14:10",
+     "tooltip": "Intermediate-term high 1.05179\nbar 2025-02-25 13:40 NY\nknown 2025-02-25 14:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.0507,
+     "bar": "2025-02-25T13:55",
+     "known": "2025-02-25T14:05",
+     "tooltip": "Short-term low 1.05070\nbar 2025-02-25 13:55 NY\nknown 2025-02-25 14:05 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05126,
+     "bar": "2025-02-25T14:00",
+     "known": "2025-02-25T14:10",
+     "tooltip": "Short-term high 1.05126\nbar 2025-02-25 14:00 NY\nknown 2025-02-25 14:10 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.05044,
+     "bar": "2025-02-25T14:25",
+     "known": "2025-02-25T14:35",
+     "tooltip": "Short-term low 1.05044\nbar 2025-02-25 14:25 NY\nknown 2025-02-25 14:35 NY"
+    },
+    {
+     "tier": "IT",
+     "side": "low",
+     "price": 1.05044,
+     "bar": "2025-02-25T14:25",
+     "known": "2025-02-25T14:55",
+     "tooltip": "Intermediate-term low 1.05044\nbar 2025-02-25 14:25 NY\nknown 2025-02-25 14:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05097,
+     "bar": "2025-02-25T14:35",
+     "known": "2025-02-25T14:45",
+     "tooltip": "Short-term high 1.05097\nbar 2025-02-25 14:35 NY\nknown 2025-02-25 14:45 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "high",
+     "price": 1.05112,
+     "bar": "2025-02-25T14:45",
+     "known": "2025-02-25T14:55",
+     "tooltip": "Short-term high 1.05112\nbar 2025-02-25 14:45 NY\nknown 2025-02-25 14:55 NY"
+    },
+    {
+     "tier": "ST",
+     "side": "low",
+     "price": 1.05071,
+     "bar": "2025-02-25T14:45",
+     "known": "2025-02-25T14:55",
+     "tooltip": "Short-term low 1.05071\nbar 2025-02-25 14:45 NY\nknown 2025-02-25 14:55 NY"
+    }
+   ]
+  }
+ },
+ "panel": {
+  "title": "ICT RANGE ENGINE",
+  "clock": "14:58 NY",
+  "bias": "BULLISH",
+  "bias_source": "manual · big×0",
+  "bias_text": "BULLISH  (manual · big×0)",
+  "day_text": "Tuesday ★ (70% weekly extreme)",
+  "phase": "CAPPED — bond close 14:00–15:00",
+  "template": "Classic armed — submit to time",
+  "unit_text": "Float  17.5 pips (= 1 dev)",
+  "unit_source": "Float",
+  "unit_pips": "17.5",
+  "unit_flags": [],
+  "position_text": "1.96 dev (max 2.4)",
+  "position": "1.96",
+  "position_max": "2.4",
+  "draw_text": "+3 dev → 1.05296 (≈ 1.05280)",
+  "draw_rung": "+3",
+  "draw_price": "1.05296",
+  "notes_text": "tol ±1.8 pips",
+  "footer": "manage by clock, not emotion",
+  "modules": {
+   "illustrative": true,
+   "basis": "COT: what the baseline's default rows (November 2026) give on a 2025 chart. BLOCK and PROFILE: the illustrative candidates and profile above, H4 and D left empty. OPEN: discount or premium computed against the 20-day range of this tape; the rest as with no qualified zone. H1 swing: no dollar index in the tape.",
+   "cot": "need 2 published reports",
+   "block": "D — · H4 — · H1 MIT ▼",
+   "open": "bull · premium · watch",
+   "swing": "DXY neutral / unavailable · stand aside",
+   "profile": "D — · H4 — · H1 ▲ entry",
+   "premise": "none · bias ▲",
+   "eq_htf": 1.03693,
+   "glyphs": [
+    [
+     "V2",
+     "—"
+    ],
+    [
+     "V5",
+     "▼"
+    ],
+    [
+     "V8",
+     "▲"
+    ],
+    [
+     "V9",
+     "—"
+    ],
+    [
+     "V6/7",
+     "▲"
+    ]
+   ]
+  }
+ }
+}

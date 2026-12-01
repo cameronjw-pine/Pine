@@ -1,0 +1,249 @@
+{
+ "brief": "C",
+ "both_languages_from_one_scene": true,
+ "iterations_logged": 5,
+ "v71_opacity_steps": 5,
+ "v71_rail_overlaps": 0,
+ "v71_tagged_lines_end_at_rail_edge": true,
+ "v71_min_text_contrast_dark": 3.0,
+ "v71_min_text_contrast_light": 3.01,
+ "v71_panel_width_pct": 18.1,
+ "v663_label_overlaps": 0,
+ "shots_present": true,
+ "phone_shot_present": true,
+ "v71_phone_rail_and_panel_survive": true,
+ "v71_rail_text_px": {
+  "px": 12.0,
+  "stands_for": "TradingView label size.normal",
+  "note": "round 1 was label size.small, taken as 9.5 px; the review asked for one size up"
+ },
+ "pass": {
+  "both_languages_from_one_scene": true,
+  "iterations_logged": true,
+  "v71_opacity_steps": true,
+  "v71_rail_overlaps": true,
+  "v71_tagged_lines_end_at_rail_edge": true,
+  "v71_min_text_contrast_dark": true,
+  "v71_min_text_contrast_light": true,
+  "v71_panel_width_pct": true,
+  "shots_present": true,
+  "phone_shot_present": true,
+  "v71_phone_rail_and_panel_survive": true,
+  "v71_rail_text_px": true
+ },
+ "summary": {
+  "true": 12,
+  "total": 12,
+  "false": [],
+  "for_information_only": [
+   "v663_label_overlaps"
+  ]
+ },
+ "detail": {
+  "scene_sha256": "0d1746a9f28cc189a3b899dc001ca7a103ffdccaa9fdc7a42371cb4731460a3c",
+  "level_prices_shared_by_both_languages": 23,
+  "v71_opacity_steps_used": [
+   0,
+   35,
+   60,
+   80,
+   92
+  ],
+  "v663_transparencies_used": [
+   0,
+   10,
+   12,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60,
+   72,
+   75,
+   85,
+   92,
+   94
+  ],
+  "v71_rail_desktop_dark": {
+   "rows": [
+    "+4",
+    "+3 ● · clear",
+    "H1 MIT ▼",
+    "+2 ✓",
+    "+1 ✓",
+    "H1 RCL ▲ ×2",
+    "00:00 · H1 OB ▲",
+    "EQ · 0.618 ▲ · 0.618 ▼ · OB ×12",
+    "LDN low",
+    "H4 old low",
+    "−1"
+   ],
+   "overlaps": 0,
+   "spill_into_scale": [],
+   "tagged_lines": 16,
+   "panel_over_rail_rows": [],
+   "panel_inside_pane": true,
+   "tagged_lines_end_at_edge": true,
+   "lines_past_edge": [],
+   "hidden_in_tooltip": 0
+  },
+  "v71_rail_desktop_light": {
+   "rows": [
+    "+4",
+    "+3 ● · clear",
+    "H1 MIT ▼",
+    "+2 ✓",
+    "+1 ✓",
+    "H1 RCL ▲ ×2",
+    "00:00 · H1 OB ▲",
+    "EQ · 0.618 ▲ · 0.618 ▼ · OB ×12",
+    "LDN low",
+    "H4 old low",
+    "−1"
+   ],
+   "overlaps": 0,
+   "spill_into_scale": [],
+   "tagged_lines": 16,
+   "panel_over_rail_rows": [],
+   "panel_inside_pane": true,
+   "tagged_lines_end_at_edge": true,
+   "lines_past_edge": [],
+   "hidden_in_tooltip": 0
+  },
+  "v71_rail_phone": {
+   "rows": [
+    "+4",
+    "+3 ● · clear",
+    "H1 MIT ▼",
+    "+2 ✓",
+    "+1 ✓",
+    "H1 RCL ▲ ×2",
+    "00:00 · H1 OB ▲",
+    "EQ · 0.618 ▲ …",
+    "LDN low",
+    "H4 old low",
+    "−1"
+   ],
+   "overlaps": 0,
+   "spill_into_scale": [],
+   "tagged_lines": 16,
+   "panel_over_rail_rows": [],
+   "panel_inside_pane": true,
+   "tagged_lines_end_at_edge": true,
+   "lines_past_edge": [],
+   "hidden_in_tooltip": 2
+  },
+  "v71_lowest_contrast_dark": [
+   [
+    3.0,
+    "rail H4 old low"
+   ],
+   [
+    3.0,
+    "rail H4 old low"
+   ],
+   [
+    3.02,
+    "rail H1 MIT ▼"
+   ],
+   [
+    3.02,
+    "rail H1 MIT ▼"
+   ]
+  ],
+  "v71_lowest_contrast_light": [
+   [
+    3.01,
+    "rail H1 MIT ▼"
+   ],
+   [
+    3.01,
+    "rail H1 MIT ▼"
+   ],
+   [
+    3.03,
+    "Judas"
+   ],
+   [
+    3.03,
+    "Judas"
+   ]
+  ],
+  "v71_panel_px": [
+   277.6,
+   100.8
+  ],
+  "pane_width_px": 1536.0,
+  "v71_panel_width_pct_of_phone_pane": 83.1,
+  "v663_panel_px": [
+   309.0,
+   218.4
+  ],
+  "v663_labels": 23,
+  "v663_labels_right_of_the_view": [
+   "+1",
+   "+2",
+   "+3",
+   "+4",
+   "−1",
+   "0.618 ▲",
+   "0.618 ▼",
+   "EQ"
+  ],
+  "v663_labels_under_its_dashboard": [],
+  "v663_text_anchor_columns_px_after_last_bar": [
+   -49.7,
+   13.6,
+   22.6,
+   496.9
+  ],
+  "shot_sizes_px": {
+   "C_01_v663_dark.png": [
+    1600,
+    900
+   ],
+   "C_02_v71_dark.png": [
+    1600,
+    900
+   ],
+   "C_03_v71_light.png": [
+    1600,
+    900
+   ],
+   "C_04_rail_closeup.png": [
+    1864,
+    1866
+   ],
+   "C_05_panel_closeup.png": [
+    1987,
+    884
+   ],
+   "C_06_marks_closeup.png": [
+    1686,
+    798
+   ],
+   "C_07_v71_phone.png": [
+    390,
+    844
+   ]
+  }
+ },
+ "data": {
+  "kind": "real",
+  "url": "https://raw.githubusercontent.com/asiertrades/HISDATA-EURUSD/7057b9fd5cc1797cb551b70929b93ffdd2945436/DAT_ASCII_EURUSD_M1_2025.csv",
+  "sha256": "d476f9b73a5210e5dd0a7a2f1b2e6da28fbc6ee9b124b05a04c892bd8731d984",
+  "bytes": 20092536,
+  "cached_under": "ict-re/.cache/C/histdata_eurusd/",
+  "committed": false,
+  "tape": "ict-re/.cache/C/tape_5m.csv",
+  "tape_sha256": "1ed6fc12ea2365def42ca85f75acf7be3c0b28cbd4ddefc4f2f4a289a9449b31",
+  "derived_and_committed": [
+   "ict-re/twin/scene.json (levels and module placements computed from the tape; no candles)"
+  ]
+ }
+}
