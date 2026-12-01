@@ -1,8 +1,25 @@
 //@version=6
 // ═════════════════════════════════════════════════════════════════════════════
 //  ICT X-RAY ACCUMULATION ENGINE  —  Williams Open/Close Cumulative Divergence
-//  v1.8 · Pine v6 · Confirmed-bar signals · pivot-origin markers backplotted
+//  v1.8.1 · Pine v6 · Confirmed-bar signals · pivot-origin markers backplotted
 // ─────────────────────────────────────────────────────────────────────────────
+//  v1.8.1 CHANGELOG — CORRECTNESS RELEASE (external review):
+//   Engine (two corner cases; nothing else in the signal path changed):
+//     · Degeneracy estimate is no longer blind during warm-up: from bar 20
+//       it uses the gaps seen so far; before that the frame is "warming
+//       up" and gated under Enforce, so a signal v1.8 could commit in the
+//       first 20 bars of loaded history is no longer committed. The
+//       estimate is identical to v1.8 once degLen bars exist.
+//     · Bar store holds CH_MAX_SPAN + 110 bars, so a frame spanning up to
+//       CH_MAX_SPAN still finds A when pivot strength is above 49.
+//   Display:
+//     · HUD no longer merges cells (Full mode drops its title row) and
+//       shows "warming up" instead of NaN.
+//     · Signal drawings are pooled per signal and evicted whole, so a
+//       marker never outlives its connector or the reverse.
+//     · No pane marker object is created while the SM line is still na.
+//   max_bars_back raised to 1200.
+//
 //  v1.8 CHANGELOG — DISPLAY-LAYER RELEASE (signal set unchanged from v1.7):
 //   Visual system rebuilt on one rule: salience never exceeds evidence.
 //     · Colour means verdict only. The SM line is neutral and takes the
@@ -39,7 +56,7 @@ indicator("ICT X-Ray Accumulation Engine — Open/Close Cumulative Divergence",
      overlay    = false,
      max_labels_count = 500,
      max_lines_count  = 500,
-     max_bars_back    = 1000)
+     max_bars_back    = 1200)
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  ① INPUT GROUPS
@@ -59,7 +76,7 @@ bool   degWatch  = input.bool(true, "Watch for retail-line degeneracy", group = 
 int    degLen    = input.int(200, "Degeneracy sample window (bars)", minval = 20, maxval = 1000, group = G_CORE)
 float  degThresh = input.float(80.0, "Degeneracy threshold (%)", minval = 0, maxval = 100, group = G_CORE)
 string gateMode  = input.string("Enforce", "Frame gate", options = ["Enforce", "Warn only"], group = G_CORE,
-     tooltip = "Enforce: signal generation is GATED while the RT frame is degenerate or the timeframe is below the gate (anchor bookkeeping continues, so the engine resumes cleanly). Warn only: signals continue, table shows the warning — research mode for continuous instruments where the RT frame is informationally dead.")
+     tooltip = "Enforce: signal generation is GATED while the RT frame is degenerate, still warming up (about the first 20 bars), or the timeframe is below the gate (anchor bookkeeping continues, so the engine resumes cleanly). Warn only: signals continue, table shows the warning — research mode for continuous instruments where the RT frame is informationally dead.")
 bool   dailyGate = input.bool(true, "Require Daily or higher timeframe", group = G_CORE)
 
 string normMode  = input.string("Z-Score", "Mode",
@@ -132,9 +149,10 @@ color cMuted = color.new(cFg, 45)       // HUD captions
 color cBody  = color.new(cFg, 12)       // HUD values
 color cPanel = color.new(cBg, 20)       // HUD background
 const int   CH_MAX_SPAN = 900     // hard span cap for the B scan
+const int   RB_PAD      = 110     // max pivot strength (100) + margin: A must still be stored when C confirms
 const int   RATIO_CAP   = 16      // ratio ladder budget
-const int   POOL_LN     = 380     // signal-line budget (headroom reserved for extensions)
-const int   POOL_LB     = 380     // signal-label budget
+const int   POOL_SIG    = 190     // signals kept; each draws at most 2 lines and 2 labels
+const int   DEG_MIN     = 20      // minimum gap sample before the frame can be judged
 // Signal-history class codes.
 const int   CLS_DST   = 1
 const int   CLS_ACC   = 2
@@ -158,11 +176,16 @@ rtLine += rtNet
 
 // First bar has no prior close — excluded from the degeneracy count.
 bool  gapDead    = not na(close[1]) and math.abs(open - close[1]) <= syminfo.mintick * 0.5
-float degPct     = 100.0 * math.sum(gapDead ? 1.0 : 0.0, degLen) / degLen
-bool  degenerate = degWatch and degPct >= degThresh
+float deadCum    = ta.cum(gapDead ? 1.0 : 0.0)
+float deadWin    = deadCum - nz(deadCum[degLen])
+float degPct     = bar_index >= degLen - 1 ? 100.0 * deadWin / degLen :
+     bar_index >= DEG_MIN ? 100.0 * deadWin / bar_index : na
+bool  degKnown   = not na(degPct)
+bool  degenerate = degWatch and degKnown and degPct >= degThresh
+bool  degWarm    = degWatch and not degKnown
 
 bool tfOk        = not dailyGate or timeframe.isdaily or timeframe.isweekly or timeframe.ismonthly
-bool frameOk     = tfOk and not degenerate
+bool frameOk     = tfOk and not degenerate and not degWarm
 bool engineReady = gateMode == "Warn only" or frameOk
 
 float wadStep = na(close[1]) ? 0.0 :
@@ -208,7 +231,7 @@ if barstate.isconfirmed
     rbBLo.push(bodyLo)
     rbHi.push(high)
     rbLo.push(low)
-    if rbBar.size() > CH_MAX_SPAN + 50
+    if rbBar.size() > CH_MAX_SPAN + RB_PAD
         rbBar.shift()
         rbBHi.shift()
         rbBLo.shift()
@@ -287,24 +310,43 @@ bool   bearSig = false
 var string lastSigCode = "—"
 
 // ─────────────────────────────────────────────────────────────────────────────
-//  ⑤ DRAWING POOLS + VISUAL PRIMITIVES
-//     All signal drawings pass through FIFO pools with reserved headroom so
-//     the platform garbage collector can never delete the live extensions.
+//  ⑤ SIGNAL DRAWING POOL + VISUAL PRIMITIVES
+//     Each committed signal owns one bundle (SigDraw) holding its lines and
+//     labels. Bundles sit in a FIFO of POOL_SIG signals and are evicted
+//     whole, so a marker never outlives its connector or the reverse. The
+//     cap leaves headroom, so the platform garbage collector can never
+//     delete the live extensions.
 //     Ink is ranked by evidence class: rank 0 = XRAY · 1 = SMT · 2 = PRO.
 // ─────────────────────────────────────────────────────────────────────────────
-var array<line>  sigLn = array.new<line>()
-var array<label> sigLb = array.new<label>()
+type SigDraw
+    array<line>  ln
+    array<label> lb
 
+var array<SigDraw> sigPool = array.new<SigDraw>()
+
+// Open the bundle of a newly committed signal; evict the oldest bundles whole.
+f_sigOpen() =>
+    sigPool.push(SigDraw.new(array.new<line>(), array.new<label>()))
+    while sigPool.size() > POOL_SIG
+        SigDraw old = sigPool.shift()
+        for l in old.ln
+            line.delete(l)
+        for x in old.lb
+            label.delete(x)
+
+// Register a drawing in the newest bundle (opened first if none exists yet).
 f_ln(line l) =>
-    sigLn.push(l)
-    if sigLn.size() > POOL_LN
-        line.delete(sigLn.shift())
+    if sigPool.size() == 0
+        f_sigOpen()
+    SigDraw cur = sigPool.last()
+    cur.ln.push(l)
     l
 
 f_lb(label x) =>
-    sigLb.push(x)
-    if sigLb.size() > POOL_LB
-        label.delete(sigLb.shift())
+    if sigPool.size() == 0
+        f_sigOpen()
+    SigDraw cur = sigPool.last()
+    cur.lb.push(x)
     x
 
 // Tooltip formatters: ΔPX is always a price; ΔSM / ΔRT follow the raw unit.
@@ -329,28 +371,30 @@ f_glyph(string code, int dir, int rank) =>
 
 // Pane marker. "Ranked": only XRAY carries a filled chip; SMT / PRO are text on
 // a fully transparent body. "Chip" / "Minimal": v1.7 rendering for every class.
+// Nothing is created while the SM line is still na at the anchor.
 f_label(Anchor a, string code, string tip, int dir, bool isHigh, int rank) =>
     color cc = dir > 0 ? cSM : cRT
-    if lblStyleIn == "Ranked"
-        f_lb(label.new(a.b, a.y, f_glyph(code, dir, rank),
-             style     = isHigh ? label.style_label_down : label.style_label_up,
-             color     = color.new(cc, rank == 0 ? 0 : 100),
-             textcolor = rank == 0 ? cInk : color.new(cc, rank == 1 ? 0 : 35),
-             size      = lblSz,
-             tooltip   = tip))
-    else if lblStyleIn == "Chip"
-        f_lb(label.new(a.b, a.y, code,
-             style     = isHigh ? label.style_label_down : label.style_label_up,
-             color     = color.new(cc, 8),
-             textcolor = cInk,
-             size      = lblSz,
-             tooltip   = tip))
-    else
-        f_lb(label.new(a.b, a.y, (dir > 0 ? "▲ " : "▼ ") + code,
-             style     = label.style_none,
-             textcolor = cc,
-             size      = lblSz,
-             tooltip   = tip))
+    if not na(a.y)
+        if lblStyleIn == "Ranked"
+            f_lb(label.new(a.b, a.y, f_glyph(code, dir, rank),
+                 style     = isHigh ? label.style_label_down : label.style_label_up,
+                 color     = color.new(cc, rank == 0 ? 0 : 100),
+                 textcolor = rank == 0 ? cInk : color.new(cc, rank == 1 ? 0 : 35),
+                 size      = lblSz,
+                 tooltip   = tip))
+        else if lblStyleIn == "Chip"
+            f_lb(label.new(a.b, a.y, code,
+                 style     = isHigh ? label.style_label_down : label.style_label_up,
+                 color     = color.new(cc, 8),
+                 textcolor = cInk,
+                 size      = lblSz,
+                 tooltip   = tip))
+        else
+            f_lb(label.new(a.b, a.y, (dir > 0 ? "▲ " : "▼ ") + code,
+                 style     = label.style_none,
+                 textcolor = cc,
+                 size      = lblSz,
+                 tooltip   = tip))
 
 // Chart mirror tag: text only (transparent body) in every label mode.
 f_chart(Anchor a, string code, string tip, int dir, bool isHigh, int rank) =>
@@ -643,6 +687,7 @@ if not na(phS) and barstate.isconfirmed
                  + "\nΔSM(raw) " + f_fmtFlow(dSM) + "  ·  ΔRT(raw) " + f_fmtFlow(dRT)
                  + "\n" + str.tostring(a.b - sHi.b) + " bars between anchors"
                  + "\nconfirmed +" + str.tostring(pivS) + " bars after pivot"
+            f_sigOpen()
             f_label(a, code, tip, dir, true, rank)
             f_connS(sHi, a, dir, rank)
             f_chart(a, code, tip, dir, true, rank)
@@ -675,6 +720,7 @@ if not na(plS) and barstate.isconfirmed
                  + "\nΔSM(raw) " + f_fmtFlow(dSM) + "  ·  ΔRT(raw) " + f_fmtFlow(dRT)
                  + "\n" + str.tostring(a.b - sLo.b) + " bars between anchors"
                  + "\nconfirmed +" + str.tostring(pivS) + " bars after pivot"
+            f_sigOpen()
             f_label(a, code, tip, dir, false, rank)
             f_connS(sLo, a, dir, rank)
             f_chart(a, code, tip, dir, false, rank)
@@ -744,6 +790,7 @@ if dstCand
          + "\nprice bodies HH on hollow professional flow"
          + "\n" + str.tostring(newHiA.b - dstRef.b) + " bars between anchors"
          + "\nconfirmed +" + str.tostring(pivX) + " bars after pivot"
+    f_sigOpen()
     f_label(newHiA, "DST", tip, -1, true, 0)
     f_connX(dstRef, newHiA, -1)
     f_chart(newHiA, "DST", tip, -1, true, 0)
@@ -770,6 +817,7 @@ if accCand
          + "\nprice bodies LL while professionals absorb"
          + "\n" + str.tostring(newLoA.b - accRef.b) + " bars between anchors"
          + "\nconfirmed +" + str.tostring(pivX) + " bars after pivot"
+    f_sigOpen()
     f_label(newLoA, "ACC", tip, 1, false, 0)
     f_connX(accRef, newLoA, 1)
     f_chart(newLoA, "ACC", tip, 1, false, 0)
@@ -879,8 +927,9 @@ fill(pSM, pRT, color = fillOn ? (smN >= rtN ? color.new(cSM, fillT) : color.new(
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  ⑪ STATE TABLE (HUD)
-//     Compact: verdict, last signal, frames, gate warning. Full: the eight
-//     v1.7 rows. Neutrals follow the chart theme; accents mark verdicts only.
+//     Compact: verdict, last signal, frames, gate warning. Full: seven
+//     caption / value rows, no merged cells. Neutrals follow the chart
+//     theme; accents mark verdicts only.
 // ─────────────────────────────────────────────────────────────────────────────
 f_pos(string p) =>
     p == "Top Left" ? position.top_left : p == "Bottom Right" ? position.bottom_right :
@@ -890,11 +939,12 @@ f_extBadge(FibExt e, string arrow) =>
     na(e) or e.ln.size() == 0 ? "·" :
      arrow + (e.prov == "DST-qualified" ? "D" : e.prov == "SMT-qualified" ? "S" : "U") + (e.caution ? "!" : "")
 
-var table tbl = table.new(f_pos(tblPosIn), 2, hudMode == "Compact" ? 2 : 8, bgcolor = cPanel, border_width = 0, frame_width = 0)
+var table tbl = table.new(f_pos(tblPosIn), 2, hudMode == "Compact" ? 2 : 7, bgcolor = cPanel, border_width = 0, frame_width = 0)
 if showTbl and barstate.islast
     string regTxt = regime == 1 ? "ACCUMULATION" : regime == -1 ? "DISTRIBUTION" : "NEUTRAL"
     color  regCol = regime == 1 ? cSM : regime == -1 ? cRT : cMuted
-    string engTxt = frameOk ? "READY" : (gateMode == "Warn only" ? "WARN — " : "GATED — ") + (tfOk ? "degenerate RT" : "sub-daily TF")
+    string engWhy = not tfOk ? "sub-daily TF" : degWarm ? "warming up" : "degenerate RT"
+    string engTxt = frameOk ? "READY" : (gateMode == "Warn only" ? "WARN — " : "GATED — ") + engWhy
     string chTxt  = f_extBadge(bullExt, "▲") + " / " + f_extBadge(bearExt, "▼")
     if hudMode == "Compact"
         // Row 0: verdict · last signal. Row 1: frames · gate warning.
@@ -908,22 +958,20 @@ if showTbl and barstate.islast
         color  engCol = frameOk ? cBody : color.orange
         string sigAge = na(lastSigBar) ? "—" : lastSigTxt + "  ·  " + str.tostring(bar_index - lastSigBar) + "b"
         string tfTxt  = degenerate ? "⚠ degenerate — use Daily" : timeframe.isdaily ? "Daily ✓" : timeframe.period
-        tbl.cell(0, 0, "XR-AD · X-RAY ENGINE", text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        table.merge_cells(tbl, 0, 0, 1, 0)
-        tbl.cell(0, 1, "Engine",   text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        tbl.cell(1, 1, "● " + engTxt, text_color = engCol, text_size = size.tiny, text_halign = text.align_right)
-        tbl.cell(0, 2, "Regime",   text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        tbl.cell(1, 2, "● " + regTxt, text_color = regCol, text_size = size.tiny, text_halign = text.align_right)
-        tbl.cell(0, 3, "Last",     text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        tbl.cell(1, 3, sigAge,     text_color = cBody, text_size = size.tiny, text_halign = text.align_right)
-        tbl.cell(0, 4, "Anchors",  text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        tbl.cell(1, 4, "Dual · PX " + str.tostring(pivX) + " / SM " + str.tostring(pivS), text_color = cBody, text_size = size.tiny, text_halign = text.align_right)
-        tbl.cell(0, 5, "Extensions", text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        tbl.cell(1, 5, chTxt,      text_color = cBody, text_size = size.tiny, text_halign = text.align_right)
-        tbl.cell(0, 6, "Gap deg.", text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        tbl.cell(1, 6, str.tostring(degPct, "#.0") + " %", text_color = degenerate ? color.orange : cBody, text_size = size.tiny, text_halign = text.align_right)
-        tbl.cell(0, 7, "Frame",    text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
-        tbl.cell(1, 7, tfTxt,      text_color = degenerate ? color.orange : cBody, text_size = size.tiny, text_halign = text.align_right)
+        tbl.cell(0, 0, "Engine",   text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+        tbl.cell(1, 0, "● " + engTxt, text_color = engCol, text_size = size.tiny, text_halign = text.align_right)
+        tbl.cell(0, 1, "Regime",   text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+        tbl.cell(1, 1, "● " + regTxt, text_color = regCol, text_size = size.tiny, text_halign = text.align_right)
+        tbl.cell(0, 2, "Last",     text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+        tbl.cell(1, 2, sigAge,     text_color = cBody, text_size = size.tiny, text_halign = text.align_right)
+        tbl.cell(0, 3, "Anchors",  text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+        tbl.cell(1, 3, "Dual · PX " + str.tostring(pivX) + " / SM " + str.tostring(pivS), text_color = cBody, text_size = size.tiny, text_halign = text.align_right)
+        tbl.cell(0, 4, "Extensions", text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+        tbl.cell(1, 4, chTxt,      text_color = cBody, text_size = size.tiny, text_halign = text.align_right)
+        tbl.cell(0, 5, "Gap deg.", text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+        tbl.cell(1, 5, degKnown ? str.tostring(degPct, "#.0") + " %" : "warming up", text_color = degenerate ? color.orange : cBody, text_size = size.tiny, text_halign = text.align_right)
+        tbl.cell(0, 6, "Frame",    text_color = cMuted, text_size = size.tiny, text_halign = text.align_left)
+        tbl.cell(1, 6, tfTxt,      text_color = degenerate ? color.orange : cBody, text_size = size.tiny, text_halign = text.align_right)
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  ⑫ ALERTS  (fire on the confirmation bar)
