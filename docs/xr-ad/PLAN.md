@@ -349,3 +349,218 @@ Confirm Pine behaviour against the TradingView v6 reference or manual only for c
 ```
 
 Then send the fixed report (use `render_audit: n/a`, `edit_plan: n/a`, and put the findings path under `checks_json` alongside the JSON path).
+
+---
+
+# Brief B2 — v1.8.1 correctness release (external review)
+
+## Decision
+
+An external review of v1.7 listed eleven items. Three are already fixed in v1.8 (dropped alerts, B tooltip geometry, connector diamonds). This brief fixes the rest that are defects. Two of them touch the engine in corner cases and are disclosed as such; three policy questions go to `LEDGER.md` (O11–O13) and are not built.
+
+## Files
+
+- Own: `indicators/XR-AD.pine` (v1.8, commit `9fefb15`, 936 lines, CRLF).
+- Read-only reference: `/home/claude/scratch/xr-ad/XR-AD_v1.8_baseline.pine` (identical to the committed v1.8).
+- Scratch (yours): `/home/claude/scratch/xr-ad/B2-edit-plan.md`, `B2-checks.json`, `B2-render-audit.md`, `B2-check.py`, `B2-passes.md`.
+
+## Freeze (hard)
+
+- Every input line, every `plot` / `fill` line and every `alertcondition` line stays byte-identical to the v1.8 baseline.
+- Sections may change only as follows. Header: text below. `indicator()` call: item 4. Constants block: new constants named below, removal of `POOL_LN` / `POOL_LB`. Section ②: item 2 only. Section ③b: item 3 only. Section ⑤: items 5 and 6. Sections ⑦ and ⑧: the four `f_sigOpen()` calls of item 6 and nothing else (with those lines removed the sections must be byte-identical to baseline). Section ⑪ (HUD): items 1 and 2.
+- Every other section is byte-identical to baseline. That includes ③, ③c, ④, ④b, ⑥ (all of `f_buildExt`, `f_findQualB`, `f_frameCaution`), ⑨, ⑨b, ⑩ and ⑫.
+- All sixteen sentinel lines from Brief B1 still appear exactly as many times as in the v1.8 baseline.
+
+## Items
+
+### 1. HUD without merged cells
+
+Full mode loses its title row and the `table.merge_cells` call. Full is seven rows, in order: Engine, Regime, Last, Anchors, Extensions, Gap deg., Frame (rows 0–6). `table.new` rows: Compact 2, Full 7. No `table.merge_cells` anywhere in the file. Colours, sizes and alignment of the remaining cells unchanged.
+
+### 2. Degeneracy estimate with warm-up (engine)
+
+New constant in the constants block: `const int DEG_MIN = 20     // minimum gap sample before the frame can be judged`.
+
+In section ②, `gapDead` and `tfOk` and `engineReady` keep their lines. Replace the `degPct` and `degenerate` lines and the `frameOk` line so the block reads:
+
+```
+float deadCum    = ta.cum(gapDead ? 1.0 : 0.0)
+float deadWin    = deadCum - nz(deadCum[degLen])
+float degPct     = bar_index >= degLen - 1 ? 100.0 * deadWin / degLen :
+     bar_index >= DEG_MIN ? 100.0 * deadWin / bar_index : na
+bool  degKnown   = not na(degPct)
+bool  degenerate = degWatch and degKnown and degPct >= degThresh
+bool  degWarm    = degWatch and not degKnown
+```
+
+and
+
+```
+bool frameOk     = tfOk and not degenerate and not degWarm
+```
+
+Intent: from `bar_index >= degLen - 1` the value equals v1.8's `100 * math.sum(dead, degLen) / degLen` exactly. Between bar `DEG_MIN` and that point it is the share of dead gaps among the gaps seen so far (bar 0 has no prior close, so `bar_index` is the gap count). Before `DEG_MIN` it is unknown and the frame is not ready.
+
+HUD consequences (section ⑪):
+- `string engWhy = not tfOk ? "sub-daily TF" : degWarm ? "warming up" : "degenerate RT"`, and `engTxt` uses `engWhy` in place of the old inline ternary. Prefixes `"WARN — "` / `"GATED — "` and `"READY"` unchanged.
+- Full "Gap deg." value: `degKnown ? str.tostring(degPct, "#.0") + " %" : "warming up"`. Its colour rule is unchanged.
+
+### 3. Bar store capacity (engine)
+
+New constant: `const int RB_PAD = 110      // max pivot strength (100) + margin: A must still be stored when C confirms`.
+In section ③b the cap becomes `if rbBar.size() > CH_MAX_SPAN + RB_PAD`. Update the comment beside it. Nothing else in ③b changes.
+
+### 4. History headroom
+
+`max_bars_back = 1200` in the `indicator()` call.
+
+### 5. No marker object at `na`
+
+`f_label` creates nothing when `na(a.y)` (all three label modes). `f_chart`, `f_connS`, `f_connX` unchanged.
+
+### 6. Per-signal drawing pool
+
+Replace the two per-object pools (`sigLn`, `sigLb`, `POOL_LN`, `POOL_LB`) with one FIFO of per-signal bundles.
+
+- `type SigDraw` with fields `array<line> ln` and `array<label> lb`.
+- `const int POOL_SIG = 190     // signals kept; each draws at most 2 lines and 2 labels`.
+- `var array<SigDraw> sigPool = array.new<SigDraw>()`.
+- `f_sigOpen()`: push a new empty `SigDraw`; while `sigPool.size() > POOL_SIG`, shift the oldest bundle and delete every line and label in it.
+- `f_ln(line l)` and `f_lb(label x)` keep their names, parameters and return value. They append to `sigPool.last()`. If the pool is empty they call `f_sigOpen()` first.
+- Call `f_sigOpen()` exactly once per committed signal, at the four commit sites (SM-pivot-high signal, SM-pivot-low signal, DST, ACC), immediately before that signal's first drawing call.
+- Confirm from the code that one signal draws at most 2 lines and 2 labels in every label mode and toggle combination; if not, stop and report under `questions`.
+- Update the section ⑤ banner comment to describe the bundle pool truthfully.
+
+## Header
+
+Line 4 becomes:
+
+```
+//  v1.8.1 · Pine v6 · Confirmed-bar signals · pivot-origin markers backplotted
+```
+
+Insert this block immediately before the existing `//  v1.8 CHANGELOG` line, which stays as it is:
+
+```
+//  v1.8.1 CHANGELOG — CORRECTNESS RELEASE (external review):
+//   Engine (corner cases only; a warmed-up chart at default pivot strength
+//   is unchanged):
+//     · Degeneracy estimate is no longer blind during warm-up: from bar 20
+//       it uses the gaps seen so far; before that the frame is "warming
+//       up" and gated under Enforce. Identical to v1.8 once degLen bars
+//       exist.
+//     · Bar store holds CH_MAX_SPAN + 110 bars, so a frame spanning up to
+//       CH_MAX_SPAN still finds A when pivot strength is above 49.
+//   Display:
+//     · HUD no longer merges cells (Full mode drops its title row) and
+//       shows "warming up" instead of NaN.
+//     · Signal drawings are pooled per signal and evicted whole, so a
+//       marker never outlives its connector or the reverse.
+//     · No pane marker object is created while the SM line is still na.
+//   max_bars_back raised to 1200.
+//
+```
+
+## Method
+
+As Brief B1: exact-edit plan to `B2-edit-plan.md` first, build, three logged passes against this brief (`B2-passes.md`), then verify.
+
+## Verification
+
+`B2-check.py` (standard library) writes `B2-checks.json` with exactly these keys:
+
+```json
+{
+  "frozen_sections_identical": true,
+  "sentinels_ok": true,
+  "input_lines_identical": true,
+  "plot_fill_lines_identical": true,
+  "alert_lines_identical": true,
+  "sections_7_8_identical_minus_sigopen": true,
+  "sig_open_call_sites": 4,
+  "no_merge_cells": true,
+  "no_old_pools": true,
+  "deg_block_matches_brief": true,
+  "deg_equivalence_sim": true,
+  "rb_cap_uses_rb_pad": true,
+  "max_bars_back_1200": true,
+  "per_signal_max_lines": 2,
+  "per_signal_max_labels": 2,
+  "drawing_budget_ok": true,
+  "brackets_balanced": true,
+  "no_tabs": true,
+  "version_header_v181": true,
+  "spec_passes_logged": 3
+}
+```
+
+- `deg_equivalence_sim`: in Python, simulate the v1.8 formula (rolling sum over `degLen`, `na` until the window is full) and the item 2 formula on random 0/1 series with bar 0 forced to 0, for `degLen` in 20, 200 and 1000. Assert exact equality at every bar `>= degLen - 1`, and that the new value is defined from bar `max(DEG_MIN, …)` as specified. Report the result honestly; this is a simulation of the arithmetic, not of Pine.
+- `drawing_budget_ok`: `POOL_SIG × per-signal maxima` plus two frames at `RATIO_CAP` stays within 500 lines and 500 labels.
+- `B2-render-audit.md`: only the rows that changed since B1 (HUD rows, pool behaviour, marker guard).
+
+Then send the fixed report.
+
+## B2 answers to the builder's questions
+
+1. No comment on the cap line; the `RB_PAD` constant's comment is enough.
+2. At `degLen = 20` the value is known from bar 19, exactly as in v1.8. Accepted as built.
+3. A committed signal that draws nothing still opens a bundle. Accepted: it only happens when the user has switched the drawings off or during warm-up.
+
+---
+
+# Brief R2 — independent audit of the B2 change
+
+## Decision
+
+Same reason as R1: nothing can be compiled here. Audit only what changed between v1.8 and the B2 build. You audit; you do not fix.
+
+## Files
+
+- Read-only: `indicators/XR-AD.pine` (the v1.8.1 build, uncommitted), `/home/claude/scratch/xr-ad/XR-AD_v1.8_baseline.pine` (committed v1.8, which compiled on TradingView), this file (Brief B2 is your conformance reference).
+- Do not read any other file in `/home/claude/scratch/xr-ad/` outside your own `review/` folder.
+- Own: `/home/claude/scratch/xr-ad/review/R2-findings.md`, `R2-checks.json`, helper scripts there.
+
+## What to audit
+
+1. **Diff it yourself** (both files are CRLF). List every changed hunk. Anything changed that Brief B2 does not authorise is a `major`.
+2. **Will the changed lines compile and run (Pine v6).** The `SigDraw` type and bundle pool (`f_sigOpen`, `f_ln`, `f_lb`): definition order, the `while` loop, `shift` and `last` on an empty array, a function mutating a global `var` array, functions used as statements. The section ② block: `ta.cum`, the `[degLen]` history reference, the two-line ternary and its `na` branch, types. The HUD: every `table.cell` row index is inside the table's row count in both modes (Compact 2 rows, Full 7), no `table.merge_cells`.
+3. **Engine.** Does the section ② block do what B2 item 2 says, and is it the same as v1.8 from `bar_index >= degLen - 1`? Could the ③b cap change alter anything other than keeping more bars? Are sections ⑦ and ⑧ changed only by the four `f_sigOpen()` calls, each placed before that signal's first drawing call?
+4. **Pool semantics.** Does every pooled drawing of a signal land in that signal's bundle, is a bundle deleted whole, can any drawing escape the pool (leak past the 500 caps), and are the extension frames' own drawings untouched by it?
+
+Aim for about ten minutes of work.
+
+## Output
+
+`R2-findings.md` in the R1 format (severity, line, code, why, smallest fix, confidence; say so when a category is clean). `R2-checks.json`:
+
+```json
+{
+  "blockers": 0,
+  "majors": 0,
+  "minors": 0,
+  "unauthorised_changes": 0,
+  "engine_change_matches_brief": true,
+  "read_every_changed_hunk": true
+}
+```
+
+Then the fixed report.
+
+## B2 addendum (after the R2 audit: 0 blockers, 0 majors, 0 unauthorised changes)
+
+The audit found the header overclaims: under Enforce, a signal that v1.8 could commit in the first 20 bars of loaded history is gated in v1.8.1, and what it left behind (an A anchor, a history entry, a regime spell) could outlast warm-up. Two text-only edits, nothing else:
+
+1. In the v1.8.1 header block, the Engine paragraph becomes exactly:
+
+```
+//   Engine (two corner cases; nothing else in the signal path changed):
+//     · Degeneracy estimate is no longer blind during warm-up: from bar 20
+//       it uses the gaps seen so far; before that the frame is "warming
+//       up" and gated under Enforce, so a signal v1.8 could commit in the
+//       first 20 bars of loaded history is no longer committed. The
+//       estimate is identical to v1.8 once degLen bars exist.
+//     · Bar store holds CH_MAX_SPAN + 110 bars, so a frame spanning up to
+//       CH_MAX_SPAN still finds A when pivot strength is above 49.
+```
+
+2. The `gateMode` input's tooltip (the one authorised exception to "input lines byte-identical"): the phrase `while the RT frame is degenerate or the timeframe is below the gate` becomes `while the RT frame is degenerate, still warming up (about the first 20 bars), or the timeframe is below the gate`. Nothing else on that line changes.
